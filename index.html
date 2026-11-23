@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-97dWvTUQIF1+tRvHtTlZThHwe4HzXvZzozCRNvOjsPw='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="トレーニング記録">
@@ -357,7 +359,8 @@ html,body{margin:0;padding:0;background:#02040A;color:var(--text);
   -webkit-user-select:none;user-select:none;}
 .sb.lg{width:auto;height:58px;font-size:18px;}
 .sb.sm{width:auto;height:66px;font-size:18px;}
-.sb.half{background:#263247;border-color:#4C8DFF;color:#EAF2FF;}
+.sb[data-weight-slot="1"],.sb[data-weight-slot="-1"],.draft-buttons .weight-primary{background:#263247;border-color:#4C8DFF;color:#EAF2FF;}
+.sb[hidden],.draft-buttons button[hidden]{display:none;}
 .sb:active{background:#2D3A4E;}
 .sv{flex:1;text-align:center;font-size:54px;font-weight:900;cursor:pointer;padding:6px 0;line-height:1;color:var(--text);white-space:nowrap;position:relative;z-index:1;background:transparent;border:none;border-radius:14px;font-family:inherit;-webkit-tap-highlight-color:rgba(76,141,255,.28);}
 .sv:active,.draft-value:active{background:rgba(76,141,255,.14);box-shadow:0 0 0 1px rgba(76,141,255,.35) inset;}
@@ -462,7 +465,7 @@ button.sv{appearance:none;-webkit-appearance:none;}
 .log-row.editable{grid-template-columns:54px 1fr auto;align-items:center;gap:8px;}
 .log-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;}
 .log-actions .mini-btn{min-height:34px;padding:7px 10px;font-size:12px;}
-.interval-sets{margin:12px 16px 0;background:#151A22;border:1px solid var(--line2);border-radius:14px;overflow:hidden;}
+.interval-sets{flex-shrink:0;margin:12px 16px 0;background:#151A22;border:1px solid var(--line2);border-radius:14px;overflow:hidden;}
 .interval-sets-hd{padding:11px 13px;background:#1E2633;color:var(--text2);font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;}
 .interval-set-row{display:grid;grid-template-columns:54px 1fr auto;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid #202938;cursor:pointer;position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;}
 .interval-set-row:first-of-type{border-top:none;}
@@ -560,6 +563,8 @@ button.sv{appearance:none;-webkit-appearance:none;}
 .draft-sub{font-size:12px;color:var(--text3);font-weight:800;}
 .draft-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .draft-box{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;}
+.draft-label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;}
+.draft-source{color:var(--text2);font-weight:700;letter-spacing:normal;}
 .draft-value{display:block;width:100%;font-size:28px;font-weight:900;color:var(--text);text-align:center;margin:6px 0;font-variant-numeric:tabular-nums;background:transparent;border:none;border-radius:12px;font-family:inherit;cursor:pointer;padding:6px 4px;-webkit-tap-highlight-color:rgba(76,141,255,.28);}
 @media (max-width:640px){.draft-grid{grid-template-columns:1fr;}.rest-card{grid-template-columns:1fr}.rest-card .rest-value{text-align:left}.draft-card{margin-left:14px;margin-right:14px;}}
 @media (max-width:640px){
@@ -787,7 +792,7 @@ button.sv{appearance:none;-webkit-appearance:none;}
       <div class="field full"><label>表示名</label><input id="ed-name" type="text" autocomplete="off"><div class="field-note" id="ed-internal"></div></div>
       <div class="field"><label>標準重量 kg</label><input id="ed-w" type="number" step="0.5" inputmode="decimal"></div>
       <div class="field"><label>標準レップ</label><input id="ed-r" type="number" step="1" inputmode="numeric"></div>
-      <div class="field"><label>重量刻み kg</label><input id="ed-step" type="number" step="0.5" inputmode="decimal"></div>
+      <div class="field"><label for="ed-step">重量刻み kg</label><input id="ed-step" type="number" min="0.1" step="0.1" inputmode="decimal"></div>
       <div class="field"><label>休憩 秒</label><input id="ed-i" type="number" step="30" inputmode="numeric"></div>
       <div class="field"><label>並び順</label><input id="ed-o" type="number" step="1" inputmode="numeric"></div>
       <div class="field full">
@@ -825,7 +830,7 @@ button.sv{appearance:none;-webkit-appearance:none;}
       <div class="field full"><label>種目名</label><input id="ax-name" type="text" autocomplete="off" placeholder="例: ケーブルローイング"></div>
       <div class="field"><label>標準重量 kg</label><input id="ax-w" type="number" step="0.5" inputmode="decimal" value="0"></div>
       <div class="field"><label>標準レップ</label><input id="ax-r" type="number" step="1" inputmode="numeric" value="10"></div>
-      <div class="field"><label>重量刻み kg</label><input id="ax-step" type="number" step="0.5" inputmode="decimal" value="1"></div>
+      <div class="field"><label for="ax-step">重量刻み kg</label><input id="ax-step" type="number" min="0.1" step="0.1" inputmode="decimal" value="1"></div>
       <div class="field"><label>休憩 秒</label><input id="ax-i" type="number" step="30" inputmode="numeric" value="90"></div>
       <div class="field"><label>表示順</label><input id="ax-o" type="number" step="1" inputmode="numeric" value="0"></div>
       <div class="field">
@@ -913,7 +918,7 @@ button.sv{appearance:none;-webkit-appearance:none;}
     <div class="date-bar"><div class="dt" id="h-dt"></div><div class="si" id="h-si"></div></div>
     <div class="summary-card" id="h-sum"></div>
   </div>
-  <div class="app-version">UI v3.24.1</div>
+  <div class="app-version">UI v3.25.1</div>
   <div class="home-elapsed-wrap"><span class="elapsed-chip" data-elapsed-chip="home"></span></div>
   <div class="backup-warn" id="home-backup-warn">バックアップから7日以上経っています</div>
   <div class="scroll"><div class="home-sec">Body Parts</div><div class="parts-stack" id="h-pg"></div></div>
@@ -1064,17 +1069,19 @@ button.sv{appearance:none;-webkit-appearance:none;}
         <div class="inp-lbl" id="w-lbl">重量 (kg)</div>
         <div class="unit-row">
           <div class="stepper main">
-            <button class="sb sm" onclick="aw(-1)">-1</button>
-            <button class="sb sm half" onclick="aw(-0.5)">-0.5</button>
+            <button type="button" class="sb sm" data-weight-slot="-2">-1</button>
+            <button type="button" class="sb sm" data-weight-slot="-1">-0.5</button>
             <button type="button" class="sv num-pill" id="wv" data-role="edit-weight">0</button>
-            <button class="sb sm half" onclick="aw(0.5)">+0.5</button>
-            <button class="sb sm" onclick="aw(1)">+1</button>
+            <button type="button" class="sb sm" data-weight-slot="1">+0.5</button>
+            <button type="button" class="sb sm" data-weight-slot="2">+1</button>
           </div>
           <span class="su" id="w-unit">kg</span>
         </div>
         <div class="boost-row" id="w-boost">
-          <button class="sb lg" onclick="aw(-5)">-5</button>
-          <button class="sb lg" onclick="aw(5)">+5</button>
+          <button type="button" class="sb lg" data-weight-slot="-3">-5</button>
+          <button type="button" class="sb lg" data-weight-slot="3">+5</button>
+          <button type="button" class="sb lg" data-weight-slot="-4" hidden></button>
+          <button type="button" class="sb lg" data-weight-slot="4" hidden></button>
         </div>
       </div>
       <div class="meter-card reps">
@@ -1156,8 +1163,15 @@ button.sv{appearance:none;-webkit-appearance:none;}
   <div class="draft-card" id="next-draft-card">
     <div class="draft-head"><div class="draft-title">次セット予定</div><div class="draft-sub">休憩中に変更できます</div></div>
     <div class="draft-grid">
-      <div class="draft-box"><div class="draft-label">重量</div><button type="button" class="draft-value" id="draft-w" data-role="edit-draft-weight">0kg</button><div class="draft-buttons"><button onclick="adjDraftWeight(-5)">-5</button><button onclick="adjDraftWeight(-1)">-1</button><button onclick="adjDraftWeight(-0.5)">-0.5</button><button onclick="adjDraftWeight(0.5)">+0.5</button><button onclick="adjDraftWeight(1)">+1</button><button onclick="adjDraftWeight(5)">+5</button></div></div>
-      <div class="draft-box"><div class="draft-label">レップ</div><button type="button" class="draft-value" id="draft-r" data-role="edit-draft-reps">10回</button><div class="draft-buttons"><button onclick="adjDraftReps(-5)">-5</button><button onclick="adjDraftReps(-1)">-1</button><button onclick="adjDraftReps(1)">+1</button><button onclick="adjDraftReps(5)">+5</button></div></div>
+      <div class="draft-box" id="draft-weight-box"><div class="draft-label">重量<span class="draft-source" id="draft-w-source"></span></div><button type="button" class="draft-value" id="draft-w" data-role="edit-draft-weight" aria-describedby="draft-w-source">0kg</button>
+        <div class="draft-buttons">
+          <button type="button" class="weight-primary" data-weight-slot="-1">-0.5</button><button type="button" class="weight-primary" data-weight-slot="1">+0.5</button>
+          <button type="button" data-weight-slot="-2">-1</button><button type="button" data-weight-slot="2">+1</button>
+          <button type="button" data-weight-slot="-3">-5</button><button type="button" data-weight-slot="3">+5</button>
+          <button type="button" data-weight-slot="-4" hidden></button><button type="button" data-weight-slot="4" hidden></button>
+        </div>
+      </div>
+      <div class="draft-box"><div class="draft-label">レップ<span class="draft-source" id="draft-r-source"></span></div><button type="button" class="draft-value" id="draft-r" data-role="edit-draft-reps" aria-describedby="draft-r-source">10回</button><div class="draft-buttons"><button onclick="adjDraftReps(-5)">-5</button><button onclick="adjDraftReps(-1)">-1</button><button onclick="adjDraftReps(1)">+1</button><button onclick="adjDraftReps(5)">+5</button></div></div>
     </div>
     <button type="button" class="mini-btn" id="draft-previous" hidden onclick="resumePreviousPlan()">次から前回どおり</button>
   </div>
@@ -1260,7 +1274,7 @@ button.sv{appearance:none;-webkit-appearance:none;}
     <div class="hdr-title">設定</div><div class="hdr-r"></div>
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <div class="settings-brand"><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.24.1</div></div></div>
+    <div class="settings-brand"><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.25.1</div></div></div>
     <div class="panel">
       <div class="panel-h">端末・同期</div>
       <div class="panel-b form-grid">
@@ -1292,8 +1306,8 @@ button.sv{appearance:none;-webkit-appearance:none;}
     <input type="file" id="imp-f" accept=".json" style="display:none" onchange="onImp(event)">
     <div style="padding:14px;background:#1a1a1a;border-radius:14px;border:1px solid #333;font-size:13px;color:#555;line-height:1.9;">
       💡 iPad Safari で「ホーム画面に追加」するとフルスクリーンで使えます<br>
-      🔒 ジム中は画面自動ロックを「なし」に設定することをおすすめします<br>
-      💾 週1回データエクスポートのバックアップ推奨<br>
+      🔒 このブラウザを使う人は記録を開けます。離席時は端末をロックしてください。<br>
+      💾 週1回のバックアップを推奨します。書き出したJSONには記録が含まれるので、自分だけが使える場所に保存してください。<br>
       🔁 このアプリは自動同期ではありません。スマホとiPad miniで使う場合は、片方でエクスポートし、もう片方で結合インポートしてください。
     </div>
     <div id="st-stats" style="padding:14px;background:#1a1a1a;border-radius:14px;border:1px solid #333;font-size:13px;color:#555;line-height:1.9;"></div>
@@ -1486,7 +1500,7 @@ function markHistoryDateDeleted(date){
   date=String(date||'');if(!date)return;
   var c=gCFG(),a=Array.isArray(c.deleted_history_dates)?c.deleted_history_dates.slice():[];
   if(a.indexOf(date)<0)a.push(date);c.deleted_history_dates=a;
-  if(c.daily_memos&&c.daily_memos.hasOwnProperty(date))delete c.daily_memos[date];
+  if(c.daily_memos&&Object.prototype.hasOwnProperty.call(c.daily_memos,date))delete c.daily_memos[date];
   pCFG(c);
 }
 function gPO(){return lsGet('pr_overrides',{});}
@@ -1521,7 +1535,7 @@ function toDayDisp(){var d=new Date(),w=['日','月','火','水','木','金','�
 function diffD(ds){if(!ds)return 999;return Math.round((new Date(toDay())-new Date(ds))/864e5);}
 function dLbl(ds){if(!ds)return '未実施';var d=diffD(ds);if(d===0)return '今日';if(d===1)return '昨日';return d+'日前';}
 function uid(){return toDay()+'-'+Math.random().toString(36).substr(2,6);}
-function fmt(n){if(n===null||n===undefined||isNaN(n))return '0';return n===Math.floor(n)?String(n):parseFloat(n.toFixed(1)).toString();}
+function fmt(n){n=Number(n);if(!Number.isFinite(n))return '0';return n===Math.floor(n)?String(n):parseFloat(n.toFixed(1)).toString();}
 function esc(s){return String(s===null||s===undefined?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function escJS(s){return esc(String(s===null||s===undefined?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029'));}
 function rep(v){return(v===null||v===undefined||v===''||isNaN(parseInt(v,10)))?'-':parseInt(v,10);}
@@ -1601,8 +1615,21 @@ function isValidIntervalPref(v){
 function getIntFor(part,name){var pr=getPref(part,name),v=parseInt(pr.interval,10);if(isValidIntervalPref(v))return v;if(v>0)dbg('em interval ignored (not a '+INTERVAL_STEP_SEC+'s multiple): '+v);var p=gIP();v=parseInt(p[name],10);if(isValidIntervalPref(v))return v;if(v>0)dbg('ip interval ignored (not a '+INTERVAL_STEP_SEC+'s multiple): '+v);var names=aliasesFor(part,name);for(var i=0;i<names.length;i++){var m=getME(part,names[i]);if(m&&m.typical_interval_min){v=Math.round(parseFloat(m.typical_interval_min)*60);if(v>0)return v;}}return 90;}
 function getSafeIntervalSeconds(part,name){return safeSeconds(getIntFor(part,name));}
 function secLbl(sec){sec=safeSeconds(sec);if(sec<60)return sec+'秒';var m=Math.floor(sec/60),s=sec%60;return s?m+'分'+s+'秒':m+'分';}
+function usableWeightStep(value){
+  if(typeof value!=='number'&&typeof value!=='string')return 0;
+  var n=Number(value);
+  return n>0&&Number.isSafeInteger(n*10)?n:0;
+}
+function readWeightStepInput(id){
+  var input=document.getElementById(id),step=usableWeightStep(input.value);
+  if((input.value!==''&&!step)||(input.validity&&input.validity.badInput)){
+    showToast('重量刻みは0.1kg単位の正の数で入力してください','info');return null;
+  }
+  return step;
+}
 function getWeightStep(part,name){
-  var p=getPref(part,name);if(p.weight_step)return parseFloat(p.weight_step)||1;
+  var step=usableWeightStep(getPref(part,name).weight_step);
+  if(step)return step;
   var n=String(name||'');
   if(part==='腕'||part==='肩')return 0.5;
   if(n.indexOf('カール')>=0||n.indexOf('トライセプ')>=0||n.indexOf('ケーブル')>=0||n.indexOf('ダンベル')>=0||n.indexOf('サイドレイズ')>=0||n.indexOf('リア レイズ')>=0)return 0.5;
@@ -1664,7 +1691,7 @@ function mergeEx(base,over){
   return base;
 }
 function getDisplayExList(part){
-  var raw=getExList(part),map={},order=[],em=gEM();
+  var raw=getExList(part),map=Object.create(null),order=[],em=gEM();
   for(var i=0;i<raw.length;i++){
     var e=raw[i],p=parentName(part,e.name),pr=getPref(part,p),or=getPref(part,e.name);
     if((pr.hidden||or.hidden)&&!S.showHidden)continue;
@@ -1724,7 +1751,7 @@ function prevSetCompareHtml(part,name,nextOrder,w,r){
   var st=ex.sets[Math.max(0,Math.min(nextOrder-1,ex.sets.length-1))]||ex.sets[ex.sets.length-1];
   var dw=(parseFloat(w)||0)-(parseFloat(st.weight_kg)||0),dr=(parseInt(r,10)||0)-(parseInt(st.reps,10)||0);
   var cls=dw>0?'up':(dw<0?'down':'same'),mark=dw>0?'↗':(dw<0?'↘':'→');
-  return '前回'+(st.order||nextOrder)+'set: '+fmt(st.weight_kg||0)+'kg × '+rep(st.reps)+' <span class="'+cls+'">'+mark+' '+(dw===0?'同重量':(dw>0?'+':'')+fmt(dw)+'kg')+'</span>'+(dr!==0?' / レップ '+(dr>0?'+':'')+dr:'');
+  return '前回'+esc(st.order||nextOrder)+'set: '+fmt(st.weight_kg||0)+'kg × '+rep(st.reps)+' <span class="'+cls+'">'+mark+' '+(dw===0?'同重量':(dw>0?'+':'')+fmt(dw)+'kg')+'</span>'+(dr!==0?' / レップ '+(dr>0?'+':'')+dr:'');
 }
 
 // =====================================================
@@ -1854,7 +1881,7 @@ function forceShowScreen(id){
   el.style.visibility='visible';
   el.style.opacity='1';
   el.style.pointerEvents='auto';
-  el.style.zIndex='999';
+  el.style.zIndex='1'; // 画面同士の前後だけを指定し、編集ダイアログを手前に保つ
   el.classList.add('on');
   dbg('#'+id+' display='+el.style.display+' visibility='+el.style.visibility+' opacity='+el.style.opacity+' class='+(el.className||''));
   ensureGlobalHeaderTools();
@@ -2052,7 +2079,7 @@ function addExCard(list,ex,part,isDone){
     +'<div class="ex-m">'
     +'<div class="ex-chip"><div class="ex-k">'+(isDone?'状態':'前回')+'</div><div class="ex-v">'+(isDone?'本日実施済み':esc(last))+'</div></div>'
     +'<div class="ex-chip"><div class="ex-k">'+(part==='有酸素'?'記録':'PR')+'</div><div class="ex-v ex-pr">'+(part==='有酸素'?'時間/心拍':' '+(pr>0?fmt(pr)+'kg':'-'))+'</div></div>'
-    +'<div class="ex-chip"><div class="ex-k">90日</div><div class="ex-v">'+cnt+'回</div></div>'
+    +'<div class="ex-chip"><div class="ex-k">90日</div><div class="ex-v">'+esc(cnt)+'回</div></div>'
     +'<div class="ex-chip"><div class="ex-k">休憩目安</div><div class="ex-v">'+secLbl(intSec)+'</div></div>'
     +'</div></div><div class="ex-arr">›</div><button class="ex-edit" onclick="event.stopPropagation();openEdit(\''+escJS(part)+'\',\''+escJS(ex.name)+'\')">編集</button>';
   card.onclick=(function(p,n){return function(){previewEx(p,n);};})(part,ex.name);
@@ -2176,7 +2203,7 @@ function saveCustomExercise(){
   if(!name){showToast('種目名を入力してください','info');return;}
   var w=numOr(document.getElementById('ax-w').value,0);
   var r=Math.max(1,intOr(document.getElementById('ax-r').value,10));
-  var step=numOr(document.getElementById('ax-step').value,0);
+  var step=readWeightStepInput('ax-step');if(step===null)return;
   var iv=roundInterval(intOr(document.getElementById('ax-i').value,90));/*設定値は30秒単位*/
   var ord=intOr(document.getElementById('ax-o').value,0);
   if(!applyVariationName('ax'))return;
@@ -2351,7 +2378,7 @@ function renderPrevCardioRecord(part,name){
     body.innerHTML='<div class="log-box"><div class="log-hd">前回の有酸素記録</div>'
       +'<div class="log-row"><span style="font-size:15px;">前回の記録はありません</span></div>'
       +'<div class="summary-section"><div class="summary-title">今回の初期値</div>'
-      +summaryLine('傾斜',esc(fmt1(def.incline)))+summaryLine('速度',esc(fmt1(def.speed)))+summaryLine('目標時間',esc(def.targetMin+'分'))+'</div>'
+      +summaryLine('傾斜',fmt1(def.incline))+summaryLine('速度',fmt1(def.speed))+summaryLine('目標時間',def.targetMin+'分')+'</div>'
       +'<div class="hist-row-sub" style="padding:0 2px 10px;">開始すると、現在のウォーキング初期値で準備画面を開きます。見るだけでは今日の記録には入りません。</div></div>';
     return;
   }
@@ -2362,9 +2389,9 @@ function renderPrevCardioRecord(part,name){
   if(ch.length>6)changes+='<div class="hist-row-sub">ほか '+(ch.length-6)+'件の変更履歴があります</div>';
   body.innerHTML='<div class="log-box"><div class="log-hd">前回の有酸素記録 '+esc(pe.date)+'（'+esc(dLbl(pe.date))+'）</div>'
     +'<div class="summary-section"><div class="summary-title">前回の結果</div>'
-    +summaryLine('時間',esc((c.duration||c.finalTime||0)+'分'))+summaryLine('距離',esc(c.finalDistance?fmt2(c.finalDistance)+'km':'-'))+summaryLine('消費',esc(c.finalCalories?c.finalCalories+'kcal':'-'))+summaryLine('心拍',esc(walkHeartSummary(c)))+'</div>'
+    +summaryLine('時間',(c.duration||c.finalTime||0)+'分')+summaryLine('距離',c.finalDistance?fmt2(c.finalDistance)+'km':'-')+summaryLine('消費',c.finalCalories?c.finalCalories+'kcal':'-')+summaryLine('心拍',walkHeartSummary(c))+'</div>'
     +'<div class="summary-section"><div class="summary-title">今回へ反映する初期値</div>'
-    +summaryLine('傾斜',esc(fmt1(draft.incline)))+summaryLine('速度',esc(fmt1(draft.speed)))+summaryLine('目標時間',esc(draft.targetMin+'分'))+'</div>'
+    +summaryLine('傾斜',fmt1(draft.incline))+summaryLine('速度',fmt1(draft.speed))+summaryLine('目標時間',draft.targetMin+'分')+'</div>'
     +(changes?'<div class="summary-section"><div class="summary-title">前回の傾斜・速度変更</div>'+changes+'</div>':'')
     +'<div class="hist-row-sub" style="padding:0 2px 10px;">開始すると上の初期値を準備画面へ入れます。距離・消費・心拍などの過去結果はコピーしません。</div></div>';
 }
@@ -2397,7 +2424,7 @@ function renderPrevRecord(part,name){
   for(var i=0;i<sets.length;i++){
     var st=sets[i],restLabel=prevRecordRestLabel(sets,i);
     h+='<div class="log-row">'
-      +'<span style="font-size:14px;font-weight:600;color:var(--text2);">Set'+(st.order||i+1)+'</span>'
+      +'<span style="font-size:14px;font-weight:600;color:var(--text2);">Set'+esc(st.order||i+1)+'</span>'
       +'<span style="font-size:15px;">'+esc(setDesc(part,st))+'</span>'
       +'<span style="font-size:13px;color:var(--text2);">'+(restLabel?'休憩 '+esc(restLabel):'')+'</span>'
       +'</div>';
@@ -2761,16 +2788,24 @@ function openWalkRecord(si,ei){
 function openWalkEdit(si,ei,from){
   var ex=setWalkContext(si,ei);if(!ex)return;S.recType='walk';S.recRef={si:si,ei:ei,from:from||'today'};
   var c=S.wk||{};
-  var cps=(c.checkpoints||[]).map(function(cp){return '<button class="mini-btn" onclick="openCpEdit('+cp.timeMin+')">'+cp.timeMin+'分 '+(cp.heartRate||'-')+'</button>';}).join('');
   document.getElementById('rec-title').textContent='ウォーキング記録を編集';
   document.getElementById('rec-body').innerHTML='<div class="edit-grid">'
     +'<div class="field"><label>合計時間 分</label><input id="walk-edit-min" type="number" inputmode="numeric" value="'+esc(c.duration||0)+'"></div>'
     +'<div class="field"><label>距離 km</label><input id="walk-edit-dist" type="number" inputmode="decimal" step="0.01" value="'+esc(c.finalDistance||0)+'"></div>'
     +'<div class="field"><label>消費 kcal</label><input id="walk-edit-cal" type="number" inputmode="numeric" value="'+esc(c.finalCalories||0)+'"></div>'
     +'<div class="field full"><label>メモ</label><input id="walk-edit-memo" type="text" value="'+esc(c.memo||'')+'"></div>'
-    +'<div class="field full"><label>5分ごとの心拍</label><div class="row-actions">'+(cps||'<span style="color:var(--text3);font-size:13px;">記録なし</span>')+'</div></div>'
+    +'<div class="field full"><label>5分ごとの心拍</label><div class="row-actions" id="walk-edit-checkpoints"></div></div>'
     +'</div><div class="modal-actions"><button class="wide-btn dk" onclick="closeRec()">キャンセル</button><button class="wide-btn" onclick="saveWalkEdit()">保存</button></div>'
-    +'<button class="wide-btn red" style="margin-top:10px" onclick="deleteWalkRecord('+si+','+ei+',\''+(from||'today')+'\')">このウォーキング記録を削除</button>';
+    +'<button class="wide-btn red" style="margin-top:10px" id="walk-edit-delete">このウォーキング記録を削除</button>';
+  var list=document.getElementById('walk-edit-checkpoints');
+  if(!c.checkpoints||!c.checkpoints.length)list.textContent='記録なし';
+  (c.checkpoints||[]).forEach(function(cp){
+    var button=document.createElement('button');button.type='button';button.className='mini-btn';
+    button.textContent=cp.timeMin+'分 '+(cp.heartRate||'-');
+    button.onclick=function(){openCpEdit(cp.timeMin);};
+    list.appendChild(button);
+  });
+  document.getElementById('walk-edit-delete').onclick=function(){deleteWalkRecord(si,ei,from||'today');};
   document.getElementById('rec-md').classList.add('on');
 }
 function saveWalkEdit(){
@@ -2828,6 +2863,7 @@ function renderSet(){
   document.getElementById('r-lbl').textContent=isCardio()?'時間':'レップ数';
   document.getElementById('r-unit').textContent=isCardio()?'分':'回';
   document.getElementById('w-boost').style.display=isCardio()?'none':'grid';
+  renderWeightButtons('weight-blk',aw);
   var prev=getPrevAny(S.part,S.ex),pr=bestForNames(S.part,aliasesFor(S.part,S.ex)),intSec=nextRestSec(S.part,S.ex,sets.length+1);
   document.getElementById('s-prev').textContent=(prev.w>0?fmt(prev.w)+'kg':'自重')+' x '+rep(prev.r);
   document.getElementById('s-pr').textContent=pr>0?fmt(pr)+'kg':'-';
@@ -2857,8 +2893,8 @@ function renderLog(){
     var memo=(st.variation||st.memo||'標準');
     var plan=(!st.achieved&&st.planned_reps&&st.planned_reps!==st.reps)?' / 予定'+st.planned_reps:'';
     if(ref)row.onclick=(function(si,ei,ki){return function(){openSetEdit(si,ei,ki,'set');};})(ref.si,ref.ei,i);
-    row.innerHTML='<span style="font-size:14px;font-weight:600;color:#555;">Set'+st.order+'</span>'
-      +'<span style="font-size:15px;">'+esc(setDesc(S.part,st))+' '+esc(memo)+plan+'</span>'
+    row.innerHTML='<span style="font-size:14px;font-weight:600;color:#555;">Set'+esc(st.order)+'</span>'
+      +'<span style="font-size:15px;">'+esc(setDesc(S.part,st))+' '+esc(memo+plan)+'</span>'
       +'<span><span style="font-size:16px;color:'+(st.achieved?'#22c55e':'#ef4444')+';">'+(st.achieved?'✓':'✗')+'</span>'
       +(ref?'<span class="log-actions"><button class="mini-btn" onclick="event.stopPropagation();openSetEdit('+ref.si+','+ref.ei+','+i+',\'set\')">編集</button><button class="mini-btn red" onclick="event.stopPropagation();deleteSetRecord('+ref.si+','+ref.ei+','+i+',\'set\')">セット削除</button></span>':'')+'</span>';
     lr.appendChild(row);
@@ -2873,7 +2909,21 @@ function updateSetPreview(){
   if(pc&&S.exE)pc.innerHTML=prevSetCompareHtml(S.part,S.ex,(S.exE.sets||[]).length+1,S.w,S.r);
   renderSetScope();
 }
-function aw(d){S.w=Math.max(0,parseFloat((S.w+d).toFixed(1)));document.getElementById('wv').textContent=fmt(S.w);updateSetPreview();}
+function renderWeightButtons(containerId,adjust){
+  var step=isStrengthPart(S.part)?getWeightStep(S.part,S.ex):0.5;
+  var amounts=[step].concat([0.5,1,5].filter(function(n){return n!==step;}));
+  var buttons=document.getElementById(containerId).querySelectorAll('[data-weight-slot]');
+  buttons.forEach(function(button){
+    var slot=Number(button.getAttribute('data-weight-slot')),amount=amounts[Math.abs(slot)-1];
+    button.hidden=amount===undefined;
+    if(button.hidden){button.onclick=null;return;}
+    var delta=slot<0?-amount:amount;
+    button.textContent=(delta>0?'+':'')+fmt(delta);
+    button.setAttribute('aria-label',fmt(amount)+(isCardio()?'km/h':'kg')+(delta>0?'増やす':'減らす'));
+    button.onclick=function(){adjust(delta);};
+  });
+}
+function aw(d){S.w=Math.max(0,parseFloat((Number(S.w||0)+d).toFixed(1)));document.getElementById('wv').textContent=fmt(S.w);updateSetPreview();}
 function ar(d){S.r=Math.max(1,S.r+d);document.getElementById('rv').textContent=S.r;updateSetPreview();}
 function bindSetNumberInputs(){
   dbg('bindSetNumberInputs called');
@@ -2911,10 +2961,12 @@ function nextStrengthPlan(part,name,todaySets,previous){
   if(!previous.length){
     for(var i=todaySets.length-1;i>=0;i--){
       if(todaySets[i].nextSetRule==='previous')break;
-      if(todaySets[i].nextSetRule!=='once')return setTargets(todaySets[i]);
+      if(todaySets[i].nextSetRule!=='once'){
+        return Object.assign(setTargets(todaySets[i]),{weightSource:'今日のセット',repsSource:'今日のセット'});
+      }
     }
     var initial=getPrevAny(part,name);
-    return {weight:initial.w||0,reps:initial.r||10};
+    return {weight:initial.w||0,reps:initial.r||10,weightSource:'種目の初期値',repsSource:'種目の初期値'};
   }
   function previousAt(index){return setTargets(previous[Math.min(index,previous.length-1)]);}
   var next=previousAt(todaySets.length),carryWeight=null,carryReps=null;
@@ -2927,6 +2979,8 @@ function nextStrengthPlan(part,name,todaySets,previous){
   });
   if(carryWeight!==null)next.weight=carryWeight;
   if(carryReps!==null)next.reps=carryReps;
+  next.weightSource=carryWeight===null?'前回どおり':'今日変更';
+  next.repsSource=carryReps===null?'前回どおり':'今日変更';
   return next;
 }
 function toggleSetOnly(){S.onlyThisSet=!S.onlyThisSet;renderSetScope();}
@@ -2943,8 +2997,8 @@ function prepareNextDraft(set){
   if(!set)return;
   var previous=previousStrengthSets(S.part,S.ex);
   document.getElementById('draft-previous').hidden=!previous.length;
-  S.nextDraft=nextStrengthPlan(S.part,S.ex,S.exE.sets,previous);
-  S.nextDraft.variation=set.variation||set.memo||S.vari||'標準';
+  var plan=nextStrengthPlan(S.part,S.ex,S.exE.sets,previous);
+  S.nextDraft=Object.assign({basePlan:plan,variation:set.variation||set.memo||S.vari||'標準'},plan);
   renderNextDraft();
 }
 function resumePreviousPlan(){
@@ -2964,15 +3018,31 @@ function renderNextDraft(){
   var card=document.getElementById('next-draft-card');if(!card)return;
   if(!S.nextDraft){card.style.display='none';return;}card.style.display='block';
   var w=document.getElementById('draft-w'),r=document.getElementById('draft-r');if(w)w.textContent=fmt(S.nextDraft.weight)+'kg';if(r)r.textContent=S.nextDraft.reps+'回';
+  document.getElementById('draft-w-source').textContent=S.nextDraft.weightSource;
+  document.getElementById('draft-r-source').textContent=S.nextDraft.repsSource;
+  renderWeightButtons('draft-weight-box',adjDraftWeight);
   bindSetNumberInputs();
 }
+function setDraftTarget(field,value,source){
+  if(!S.nextDraft){
+    var plan={weight:S.w||0,reps:S.r||10,weightSource:'セット入力値',repsSource:'セット入力値'};
+    S.nextDraft=Object.assign({basePlan:plan,variation:S.vari||'標準'},plan);
+  }
+  var draft=S.nextDraft;
+  if(value===Number(draft[field]))return;
+  draft[field]=value;
+  var key=field+'Source';
+  draft[key]=source||(value===Number(draft.basePlan[field])?draft.basePlan[key]:'今日変更');
+}
 function adjDraftWeight(d){
-  if(!S.nextDraft)S.nextDraft={weight:S.w||0,reps:S.r||10,variation:S.vari||'標準'};
-  S.nextDraft.weight=Math.max(0,parseFloat((Number(S.nextDraft.weight||0)+d).toFixed(1)));renderNextDraft();dbg('nextSetDraft weight changed='+S.nextDraft.weight);
+  var weight=S.nextDraft?S.nextDraft.weight:S.w;
+  setDraftTarget('weight',Math.max(0,parseFloat((Number(weight||0)+d).toFixed(1))));
+  renderNextDraft();dbg('nextSetDraft weight changed='+S.nextDraft.weight);
 }
 function adjDraftReps(d){
-  if(!S.nextDraft)S.nextDraft={weight:S.w||0,reps:S.r||10,variation:S.vari||'標準'};
-  S.nextDraft.reps=Math.max(1,(parseInt(S.nextDraft.reps,10)||1)+d);renderNextDraft();dbg('nextSetDraft reps changed='+S.nextDraft.reps);
+  var reps=S.nextDraft?S.nextDraft.reps:S.r;
+  setDraftTarget('reps',Math.max(1,(parseInt(reps,10)||1)+d));
+  renderNextDraft();dbg('nextSetDraft reps changed='+S.nextDraft.reps);
 }
 
 function postWaitText(sec){sec=Math.max(0,Math.floor(sec||0));return Math.floor(sec/60)+':'+p2(sec%60);}
@@ -3339,7 +3409,8 @@ function renderCoach(set){
 }
 function applyCoachSuggestion(){
   if(!S.coachDraft)return;
-  S.nextDraft={weight:S.coachDraft.weight,reps:S.coachDraft.reps,variation:(S.nextDraft&&S.nextDraft.variation)||S.vari||'標準'};
+  setDraftTarget('weight',S.coachDraft.weight,'コーチ提案');
+  setDraftTarget('reps',S.coachDraft.reps,'コーチ提案');
   renderNextDraft();showToast('次セット予定に反映しました','success');
 }
 function lastMaxWeights(part,name,n){
@@ -3403,10 +3474,10 @@ function coachDailyInsights(d){
       var vc=coachVolumeCompare(d);if(vc)out.push(vc);
     }
     if(d.prs.length)out.push('🏆 PR更新 '+d.prs.length+'件: '+d.prs.map(function(p){return p.name+' '+fmt(p.weight)+'kg';}).join(' / '));
-    for(var nm in d.exercises){
-      var e=d.exercises[nm];if(!e.maxW)continue;
-      var hist=lastMaxWeights(e.part,nm,3);
-      if(hist.length>=3&&hist[0]===e.maxW&&hist[1]===e.maxW&&hist[2]===e.maxW)out.push(nm+'は4回連続で最大'+fmt(e.maxW)+'kg。次回は+'+fmt(getWeightStep(e.part,nm)||1)+'kgか回数+1に挑戦を。');
+    for(var key in d.exercises){
+      var e=d.exercises[key],w=e.bestSet&&e.bestSet.weight;if(!w)continue;
+      var hist=lastMaxWeights(e.part,e.name,3);
+      if(hist.length>=3&&hist[0]===w&&hist[1]===w&&hist[2]===w)out.push(e.name+'は4回連続で最大'+fmt(w)+'kg。次回は+'+fmt(getWeightStep(e.part,e.name)||1)+'kgか回数+1に挑戦を。');
     }
     var neg=coachNeglectedParts();
     if(neg.length)out.push('10日以上空いている部位: '+neg.join(' / '));
@@ -3668,10 +3739,44 @@ function saveDailySummaryMemo(){
   if(!pCFG(c))return;
   showToast('今日のメモを保存しました','success');renderHome();
 }
+// 未記録と明示的な0を区別する。未達時は予定レップを実回数に採用しない。
+function summaryNumber(value){
+  if(typeof value!=='number'&&(typeof value!=='string'||!value.trim()))return null;
+  var n=Number(value);return Number.isFinite(n)&&n>=0?n:null;
+}
+function summarySetWeight(st){return summaryNumber(st.weight_kg??st.weight??st.w);}
+function summarySetReps(st){return st.actualReps??st.actual_reps??(st.achieved===false?null:(st.reps??st.r));}
+function summaryExercise(d,part,name){
+  var key=JSON.stringify([part,name]);
+  if(!d.exercises[key]){
+    d.exercises[key]={name:name,part:part,sets:0,bestSet:null,fail:0,pr:false,volume:0,body:0};
+    d.exerciseCount++;
+  }
+  return d.exercises[key];
+}
+function considerSummarySet(ex,weight,reps,variation){
+  var old=ex.bestSet;
+  if(!old||(weight??-1)>(old.weight??-1)||(weight===old.weight&&(reps??-1)>(old.reps??-1))){
+    ex.bestSet={weight:weight,reps:reps,variation:variation};
+  }
+}
+function summaryMaxReps(value){
+  if(typeof value==='string'&&/^\d+(?:[\s,/、]+\d+)+$/.test(value.trim())){
+    return value.trim().split(/[\s,/、]+/).reduce(function(best,r){return Math.max(best,Number(r));},0);
+  }
+  return summaryNumber(value);
+}
+function summaryWeightText(w){return w===null?'重量未記録':(w===0?'自重':fmt(w)+'kg');}
+function summaryExerciseText(e){
+  var best=e.bestSet;
+  var desc=summaryWeightText(best.weight)+' × '+(best.reps===null?'回数未記録':best.reps+'回');
+  if(best.variation&&best.variation!=='標準')desc+='（'+best.variation+'）';
+  return e.sets+'セット / 最重量セット '+desc+(e.fail?' / 未達 '+e.fail:'')+(e.pr?' / PR':'');
+}
 function summaryDataForDate(date,snapshot,legacyByDate){
   date=date||toDay();
   var ss=snapshot||gS(),s=null;for(var z=0;z<ss.length;z++)if(ss[z].date===date){s=ss[z];break;}
-  var d={date:date,sets:0,parts:[],exerciseCount:0,partSets:{},exercises:{},achieved:0,failed:0,prs:[],walking:{count:0,min:0,km:0,cal:0,hrs:[],inclines:[],speeds:[]}},seen={};
+  var d={date:date,sets:0,parts:[],exerciseCount:0,partSets:Object.create(null),exercises:Object.create(null),achieved:0,failed:0,prs:[],walking:{count:0,min:0,km:0,cal:0,hrs:[],inclines:[],speeds:[]}},seen=Object.create(null);
   var exs=s&&s.exercises||[];
   for(var i=0;i<exs.length;i++){
     var ex=exs[i];if(!exerciseHasTrainingActivity(ex))continue;var part=ex.part||'',isWalk=ex.type==='walking'||!!ex.cardio;
@@ -3690,33 +3795,88 @@ function summaryDataForDate(date,snapshot,legacyByDate){
     var sets=ex.sets||[];if(!sets.length)continue;
     if(part&&!seen[part]){seen[part]=1;d.parts.push(part);}
     d.partSets[part]=(d.partSets[part]||0)+sets.length;
-    var nm=ex.parent_name||ex.name||'種目';
-    if(!d.exercises[nm])d.exercises[nm]={name:nm,part:part,sets:0,maxW:0,maxR:0,fail:0,pr:false,volume:0,body:0};
-    d.exerciseCount++;
+    var nm=ex.parent_name||ex.name||'種目',e=summaryExercise(d,part,nm);
     for(var j=0;j<sets.length;j++){
-      var st=sets[j];d.sets++;d.exercises[nm].sets++;
-      var w=Number(st.weight_kg||st.weight||0),r=Number(st.actualReps||st.actual_reps||st.reps||0);
-      var vol=calcSetVolume(st);d.volume=(d.volume||0)+vol;if(!vol)d.bodyCount=(d.bodyCount||0)+1;d.exercises[nm].volume+=vol;if(!vol)d.exercises[nm].body++;
-      if(w>d.exercises[nm].maxW)d.exercises[nm].maxW=w;if(r>d.exercises[nm].maxR)d.exercises[nm].maxR=r;
-      if(st.achieved===false){d.failed++;d.exercises[nm].fail++;}else d.achieved++;
-      if(st.pr_updated){d.exercises[nm].pr=true;d.prs.push({name:nm,weight:w,reps:r});}
+      var st=sets[j],w=summarySetWeight(st),r=summaryMaxReps(summarySetReps(st)),vol=calcSetVolume(st);
+      d.sets++;e.sets++;d.volume=(d.volume||0)+vol;e.volume+=vol;
+      if(!w){d.bodyCount=(d.bodyCount||0)+1;e.body++;}
+      considerSummarySet(e,w,r,st.variation||st.memo||'標準');
+      if(st.achieved===false){d.failed++;e.fail++;}else d.achieved++;
+      if(st.pr_updated){e.pr=true;d.prs.push({name:nm,weight:w,reps:r});}
     }
   }
   var legacy=legacyByDate?(legacyByDate[date]||[]):legacyRowsForDate(date);
   legacy=legacy.filter(function(h){return !exs.some(function(ex){return ex.part===h.p&&(ex.parent_name||ex.name)===h.e&&(ex.sets||[]).length;});});
   for(var li=0;li<legacy.length;li++){
-    var h=legacy[li],part=h.p||'',nm=String(h.e||'種目'),cnt=legacySetCount(h),vol=legacyVolume(h),rs=parseLegacyReps(h.r),maxR=rs.length?Math.max.apply(null,rs):0,w=Number(h.w||0);
+    var h=legacy[li],part=h.p||'',nm=String(h.e||'種目'),cnt=legacySetCount(h),vol=legacyVolume(h),w=summaryNumber(h.w);
     if(!isStrengthPart(part))continue;
     if(part&&d.parts.indexOf(part)<0)d.parts.push(part);
-    d.sets+=cnt;d.achieved+=cnt;d.partSets[part]=(d.partSets[part]||0)+cnt;d.volume=(d.volume||0)+vol;if(!vol)d.bodyCount=(d.bodyCount||0)+cnt;
-    if(!d.exercises[nm]){d.exercises[nm]={name:nm,part:part,sets:0,maxW:0,maxR:0,fail:0,pr:false,volume:0,body:0};d.exerciseCount++;}
-    d.exercises[nm].sets+=cnt;d.exercises[nm].volume+=vol;if(!vol)d.exercises[nm].body+=cnt;if(w>d.exercises[nm].maxW)d.exercises[nm].maxW=w;if(maxR>d.exercises[nm].maxR)d.exercises[nm].maxR=maxR;
+    var e=summaryExercise(d,part,nm);
+    d.sets+=cnt;d.achieved+=cnt;d.partSets[part]=(d.partSets[part]||0)+cnt;d.volume=(d.volume||0)+vol;
+    e.sets+=cnt;e.volume+=vol;if(!w){d.bodyCount=(d.bodyCount||0)+cnt;e.body+=cnt;}
+    considerSummarySet(e,w,summaryMaxReps(h.r),'');
   }
   d.walking.inclines=uniqArr(d.walking.inclines);d.walking.speeds=uniqArr(d.walking.speeds);
   return d;
 }
-function todaySummaryData(){return summaryDataForDate(toDay());}
-function calcSetVolume(st){var w=Number(st&& (st.weight_kg||st.weight||st.w) ||0),r=Number(st&& (st.actualReps||st.actual_reps||st.reps||st.r) ||0);if(!w||!r||isNaN(w)||isNaN(r))return 0;return w*r;}
+function calcSetVolume(st){return st?(summarySetWeight(st)||0)*(summaryNumber(summarySetReps(st))||0):0;}
+function summaryOrderedSets(ex){
+  var byOrder=new Map(),sets=ex.sets||[];
+  for(var i=0;i<sets.length;i++){
+    var st=sets[i],order=st.order==null?i+1:summaryNumber(st.order);
+    // 複数セットを1行にした旧記録では、その後のセット番号も確定できない。
+    if(parseRepsList(st.reps).length>1)return new Map();
+    if(!Number.isInteger(order)||order<1)continue;
+    byOrder.set(order,byOrder.has(order)?null:st);
+  }
+  return byOrder;
+}
+function dailyProgressHighlight(d,sessions){
+  var fallback=d.sets?'筋トレ '+d.exerciseCount+'種目・'+d.sets+'セットを記録しました。':'';
+  if(d.walking.count)fallback+=(fallback?' ':'')+'ウォーキングを'+(d.walking.min?fmt(d.walking.min)+'分':'')+'記録しました。';
+  var result={title:'今日の積み上げ',text:fallback||'まだ記録がありません。'};
+  if(!d.sets)return result;
+  var today=new Map(),previous=new Map(),gain=0;
+  function addEntry(map,key,date,ex){
+    var entry=map.get(key);
+    if(!entry||date>entry.date)map.set(key,{date:date,ex:ex});
+    else if(date===entry.date)entry.ex=null; // 同日同種目が複数ならセット順が曖昧
+  }
+  sessions.forEach(function(session){
+    if(!session.date||session.date>d.date)return;
+    (session.exercises||[]).forEach(function(ex){
+      if(!isStrengthPart(ex.part)||ex.cardio||ex.type==='walking'||!(ex.sets||[]).length)return;
+      var name=ex.parent_name||parentName(ex.part,ex.name),key=JSON.stringify([ex.part,name]);
+      addEntry(session.date===d.date?today:previous,key,session.date,ex);
+    });
+  });
+  // 直近がセット順・バリエーションを照合できない埋め込み履歴なら、古い端末記録で代用しない。
+  (HD||[]).forEach(function(h){
+    if(!h||!h.d||h.d>=d.date||isHistoryDateDeleted(h.d))return;
+    var key=JSON.stringify([h.p,parentName(h.p,h.e)]),entry=previous.get(key);
+    if(today.has(key)&&entry&&h.d>entry.date)previous.set(key,{date:h.d,ex:null});
+  });
+  today.forEach(function(entry,key){
+    var ex=entry.ex,last=previous.get(key);if(!ex||!last||!last.ex)return;
+    var prior=summaryOrderedSets(last.ex);
+    summaryOrderedSets(ex).forEach(function(st,order){
+      var prev=prior.get(order);if(!st||!prev)return;
+      var variation=st.variation||st.memo||'標準',w=summarySetWeight(st);
+      if(variation!==(prev.variation||prev.memo||'標準')||w===null||w!==summarySetWeight(prev))return;
+      var reps=summaryNumber(summarySetReps(st)),before=summaryNumber(summarySetReps(prev));
+      if(!Number.isInteger(reps)||!Number.isInteger(before)||reps-before<=gain)return;
+      gain=reps-before;
+      var name=ex.parent_name||ex.name,label=ex.part+'・'+name+(variation==='標準'?'':'（'+variation+'）');
+      result={title:'今日伸びたこと',text:label+'の第'+order+'セット。'+summaryWeightText(w)+'で前回'+before+'回 → 今日'+reps+'回（+'+gain+'回）。'};
+    });
+  });
+  return result;
+}
+function todaySummaryData(){
+  var ss=gS(),d=summaryDataForDate(toDay(),ss);
+  d.highlight=dailyProgressHighlight(d,ss);
+  return d;
+}
 function fmtKg(n){n=Math.round(Number(n)||0);return n.toLocaleString('ja-JP')+'kg';}
 function dateDisp(date){var d=new Date(date),w=['日','月','火','水','木','金','土'];if(isNaN(d))return date;return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日('+w[d.getDay()]+')';}
 function parseLegacyReps(r){var nums=String(r||'').match(/\d+(?:\.\d+)?/g)||[];return nums.map(function(n){return Number(n)||0;}).filter(function(n){return n>0;});}
@@ -3724,14 +3884,15 @@ function legacySetCount(h){var c=Number(h&&h.s||0);return c>0?Math.round(c):1;}
 function legacyVolume(h){var w=Number(h&&h.w||0),rs=parseLegacyReps(h&&h.r),sets=legacySetCount(h);if(!w||!rs.length)return 0;if(rs.length>1)return w*rs.reduce(function(a,b){return a+b;},0);return w*rs[0]*sets;}
 function legacyRowsForDate(date){var out=[];if(!HD||isHistoryDateDeleted(date))return out;for(var i=0;i<HD.length;i++)if(HD[i]&&HD[i].d===date)out.push(HD[i]);return out;}
 function uniqArr(a){var m={},r=[];for(var i=0;i<(a||[]).length;i++){var v=a[i];if(v!==''&&v!==undefined&&!m[v]){m[v]=1;r.push(v);}}return r;}
-function summaryLine(k,v){return '<div class="summary-line"><span>'+esc(k)+'</span><b>'+v+'</b></div>';}
-function summaryList(obj,empty){var h='',has=false;for(var k in obj){has=true;h+=summaryLine(k,esc(obj[k])+' set');}return has?h:'<div class="summary-line"><span>'+esc(empty||'記録なし')+'</span><b>-</b></div>';}
+function summaryLine(k,v){return '<div class="summary-line"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>';}
+function summaryList(obj,empty){var h='',has=false;for(var k in obj){has=true;h+=summaryLine(k,obj[k]+' set');}return has?h:'<div class="summary-line"><span>'+esc(empty||'記録なし')+'</span><b>-</b></div>';}
 function todaySummaryText(d){
   var lines=[dateDisp(d.date)+' トレーニングまとめ',''];
+  if(d.highlight)lines.push(d.highlight.title,d.highlight.text,'');
   lines.push('筋トレ: '+d.sets+'セット');
   for(var p in d.partSets)lines.push(p+': '+d.partSets[p]+'セット');
   lines.push('達成: '+d.achieved+' / '+d.sets+' set');lines.push('未達: '+d.failed+' set');lines.push('');
-  var exNames=Object.keys(d.exercises);if(exNames.length){lines.push('種目別');for(var i=0;i<exNames.length;i++){var e=d.exercises[exNames[i]];lines.push(e.name+': '+e.sets+'セット / 最大 '+(e.maxW?fmt(e.maxW)+'kg':'自重')+' x '+(e.maxR||'-')+(e.fail?' / 未達 '+e.fail:''));}}
+  var exNames=Object.keys(d.exercises);if(exNames.length){lines.push('種目別');for(var i=0;i<exNames.length;i++){var e=d.exercises[exNames[i]];lines.push(e.part+'・'+e.name+': '+summaryExerciseText(e));}}
   if(d.walking.count){var hrs=d.walking.hrs,avg=hrs.length?Math.round(hrs.reduce(function(a,b){return a+b;},0)/hrs.length):null,max=hrs.length?Math.max.apply(null,hrs):null;lines.push('');lines.push('ウォーキング: '+d.walking.count+'回 / '+d.walking.min+'分 / '+fmt2(d.walking.km)+'km / '+d.walking.cal+'kcal');lines.push('心拍: 平均 '+(avg||'-')+' / 最大 '+(max||'-'));lines.push('傾斜: '+(d.walking.inclines.join('→')||'-')+' / 速度: '+(d.walking.speeds.join('→')||'-'));}
   lines.push('');lines.push('PR: '+(d.prs.length?d.prs.map(function(p){return p.name+' '+fmt(p.weight)+'kg';}).join(' / '):'PR更新なし'));
   var ins=coachDailyInsights(d);if(ins.length){lines.push('');lines.push('AIコーチ分析');for(var ci=0;ci<ins.length;ci++)lines.push('- '+ins[ci]);}
@@ -3747,10 +3908,11 @@ function showDailySummary(){
   if(!markTodayEnded())return;
   var d=todaySummaryData(),bd=document.getElementById('summary-bd'),hrs=d.walking.hrs,avgHr=hrs.length?Math.round(hrs.reduce(function(a,b){return a+b;},0)/hrs.length):null,maxHr=hrs.length?Math.max.apply(null,hrs):null;
   var partTxt=d.parts.length?d.parts.map(function(p){return'<span class="summary-chip">'+esc(p)+'</span>';}).join(''):'<span class="summary-chip">記録なし</span>';
-  var exHtml='',names=Object.keys(d.exercises);for(var i=0;i<names.length;i++){var e=d.exercises[names[i]];exHtml+=summaryLine(e.name,e.sets+' set / 最大 '+(e.maxW?fmt(e.maxW)+'kg':'自重')+' x '+(e.maxR||'-')+(e.fail?' / 未達 '+e.fail:'')+(e.pr?' / PR':''));}
+  var exHtml='',names=Object.keys(d.exercises);for(var i=0;i<names.length;i++){var e=d.exercises[names[i]];exHtml+=summaryLine(e.part+'・'+e.name,summaryExerciseText(e));}
   var prHtml=d.prs.length?d.prs.map(function(p){return summaryLine(p.name,fmt(p.weight)+'kg'+(p.reps?' x '+p.reps:''));}).join(''):summaryLine('PR更新なし','-');
   var ins=coachDailyInsights(d),insHtml=ins.length?ins.map(function(t){return '<div class="coach-line">'+esc(t)+'</div>';}).join(''):'<div class="summary-line"><span>分析できる記録がありません</span><b>-</b></div>';
   bd.innerHTML='<div style="padding:16px 16px 0"><div class="summary-card"><div class="summary-head"><div class="summary-ready">DAILY FINISH</div><div class="summary-sub">'+esc(toDayDisp())+' 今日のまとめ</div></div></div></div>'
+    +'<div class="summary-section"><div class="summary-title">'+esc(d.highlight.title)+'</div><div class="coach-line">'+esc(d.highlight.text)+'</div></div>'
     +'<div class="summary-grid2">'
     +'<div class="summary-box"><div class="k">筋トレ合計</div><div class="v">'+d.sets+'<small> set</small></div></div>'
     +'<div class="summary-box"><div class="k">種目数</div><div class="v">'+d.exerciseCount+'</div></div>'
@@ -3765,7 +3927,7 @@ function showDailySummary(){
     +'<div class="summary-section"><div class="summary-title">部位別セット数</div>'+summaryList(d.partSets,'筋トレ記録なし')+'</div>'
     +'<div class="summary-section"><div class="summary-title">種目別まとめ</div>'+(exHtml||'<div class="summary-line"><span>記録なし</span><b>-</b></div>')+'</div>'
     +'<div class="summary-section"><div class="summary-title">ウォーキングまとめ</div>'
-    +summaryLine('回数',d.walking.count+'回')+summaryLine('合計時間',d.walking.min+'分')+summaryLine('距離',fmt2(d.walking.km)+' km')+summaryLine('消費',d.walking.cal+' kcal')+summaryLine('心拍',hrs.length?'平均 '+avgHr+' / 最大 '+maxHr:'未記録')+summaryLine('傾斜',esc(d.walking.inclines.join('→')||'-'))+summaryLine('速度',esc(d.walking.speeds.join('→')||'-'))+'</div>'
+    +summaryLine('回数',d.walking.count+'回')+summaryLine('合計時間',d.walking.min+'分')+summaryLine('距離',fmt2(d.walking.km)+' km')+summaryLine('消費',d.walking.cal+' kcal')+summaryLine('心拍',hrs.length?'平均 '+avgHr+' / 最大 '+maxHr:'未記録')+summaryLine('傾斜',d.walking.inclines.join('→')||'-')+summaryLine('速度',d.walking.speeds.join('→')||'-')+'</div>'
     +'<div class="summary-section"><div class="summary-title">PR更新</div>'+prHtml+'</div>'
     +'<div class="summary-section"><div class="summary-title">🤖 AIコーチ分析</div>'+insHtml+'</div>'
     +'<div class="summary-memo"><div class="summary-title">メモ</div><textarea id="summary-memo" placeholder="今日の体調、良かった点、次回メモ">'+esc(dailyMemo())+'</textarea><button class="wide-btn" style="margin-top:10px" onclick="saveDailySummaryMemo()">メモを保存</button></div>'
@@ -3798,8 +3960,8 @@ function nd(){S.numStr=S.numStr.slice(0,-1)||'0';document.getElementById('nm-dsp
 function nc(){
   var v=parseFloat(S.numStr)||0;
   if(S.numT==='w'){S.w=parseFloat(v.toFixed(1));document.getElementById('wv').textContent=fmt(S.w);dbg('weight input saved='+S.w);}
-  else if(S.numT==='dw'){if(!S.nextDraft)S.nextDraft={weight:S.w||0,reps:S.r||10,variation:S.vari||'標準'};S.nextDraft.weight=parseFloat(v.toFixed(1));renderNextDraft();dbg('weight input saved='+S.nextDraft.weight);}
-  else if(S.numT==='dr'){if(!S.nextDraft)S.nextDraft={weight:S.w||0,reps:S.r||10,variation:S.vari||'標準'};S.nextDraft.reps=Math.max(1,Math.round(v));renderNextDraft();dbg('reps input saved='+S.nextDraft.reps);}
+  else if(S.numT==='dw'){setDraftTarget('weight',parseFloat(v.toFixed(1)));renderNextDraft();dbg('weight input saved='+S.nextDraft.weight);}
+  else if(S.numT==='dr'){setDraftTarget('reps',Math.max(1,Math.round(v)));renderNextDraft();dbg('reps input saved='+S.nextDraft.reps);}
   else if(S.numT==='f'){S.failR=Math.max(1,Math.round(v));syncFailInput();dbg('fail actualReps changed='+S.failR);}
   else{S.r=Math.max(1,Math.round(v));document.getElementById('rv').textContent=S.r;dbg('reps input saved='+S.r);}
   if(S.numT==='w'||S.numT==='r')updateSetPreview();
@@ -3816,7 +3978,7 @@ function showToday(){
   var bd=document.getElementById('today-bd'),s=getTodSess();bd.innerHTML='';
   var activeRefs=sessionActivityExerciseRefs(s);
   if(!s||!activeRefs.length){bd.innerHTML='<div style="padding:40px;text-align:center;color:#777;">今日の記録はまだありません</div>';show('stoday');return;}
-  var parts={};
+  var parts=Object.create(null);
   for(var i=0;i<activeRefs.length;i++){
     var ex=activeRefs[i].ex,p=ex.part||'その他';if(!parts[p])parts[p]=[];parts[p].push(activeRefs[i]);
   }
@@ -3833,7 +3995,7 @@ function showToday(){
       }
       for(var k=0;k<(ex.sets||[]).length;k++){
         var st=ex.sets[k],v=st.variation||st.memo||'標準',mark=st.achieved?'✓':'✗';
-        html+='<div class="today-set" style="cursor:pointer"><div>'+st.order+'set</div><div onclick="openSetEdit('+todaySi+','+todayEi+','+k+',\'today\')">'+esc(setDesc(ex.part,st))+' '+esc(v)+'</div><div style="color:'+(st.achieved?'#22c55e':'#ef4444')+'">'+mark+'</div>'
+        html+='<div class="today-set" style="cursor:pointer"><div>'+esc(st.order)+'set</div><div onclick="openSetEdit('+todaySi+','+todayEi+','+k+',\'today\')">'+esc(setDesc(ex.part,st))+' '+esc(v)+'</div><div style="color:'+(st.achieved?'#22c55e':'#ef4444')+'">'+mark+'</div>'
           +'<div class="row-actions" style="grid-column:1/-1"><button class="mini-btn" onclick="openSetEdit('+todaySi+','+todayEi+','+k+',\'today\')">編集</button><button class="mini-btn red" onclick="deleteSetRecord('+todaySi+','+todayEi+','+k+',\'today\')">セット削除</button></div></div>';
       }
       html+='</div>';box.innerHTML+=html;
@@ -3881,7 +4043,7 @@ function openEdit(part,name){
     :'内部名: '+name+'（履歴はこの名前のまま保持され、表示名だけ変わります）';
   document.getElementById('ed-w').value=p.std_w!==undefined?p.std_w:(pv.w||0);
   document.getElementById('ed-r').value=p.std_r!==undefined?p.std_r:(pv.r||10);
-  document.getElementById('ed-step').value=p.weight_step||getWeightStep(part,name);
+  document.getElementById('ed-step').value=getWeightStep(part,name);
   S.editIntervalInitial=firstSetIntervalSec(part,name);document.getElementById('ed-i').value=S.editIntervalInitial;
   document.getElementById('ed-o').value=p.order!==undefined?p.order:0;
   document.getElementById('ed-hide').textContent=S.editHidden?'非表示中':'表示中';
@@ -3897,12 +4059,13 @@ function toggleEdPinned(){S.editPinned=!S.editPinned;document.getElementById('ed
 function moveEd(d){var el=document.getElementById('ed-o'),v=parseInt(el.value,10)||0;el.value=v+d;}
 function saveEdit(){
   var part=S.editPart,name=S.editName,newName=(document.getElementById('ed-name').value||'').trim();
+  var step=readWeightStepInput('ed-step');if(step===null)return;
   var p={std_w:numOr(document.getElementById('ed-w').value,0),
     std_r:Math.max(1,intOr(document.getElementById('ed-r').value,10)),
-    weight_step:numOr(document.getElementById('ed-step').value,0)||getWeightStep(part,name),
     interval:roundInterval(intOr(document.getElementById('ed-i').value,90)),/*設定値は30秒単位*/
     order:intOr(document.getElementById('ed-o').value,0),
     hidden:S.editHidden,pinned:S.editPinned};
+  if(step&&step!==getWeightStep(part,name))p.weight_step=step;
   if(Number(document.getElementById('ed-i').value)===S.editIntervalInitial)delete p.interval;
   if(!applyVariationName('ed'))return;
   var vars=variationEditors.ed.names;
@@ -4055,9 +4218,9 @@ function renderHistGraph(preserve){
   var bd=document.getElementById('hist-bd'),top=preserve?bd.scrollTop:0,data=graphData();bd.innerHTML=histTabs('graph')+'<div class="graph-page">'+renderGraphControls()+renderPartBalance(data)+renderMonthlyTrend(data)+renderExerciseGrowth(data)+renderHeatmap(data)+renderAchievement(data)+renderWalkingTrend(data)+renderRanking(data)+'<div class="graph-footnote">全期間のセット数・総重量・種目ランキングは古い埋め込み履歴も含みます。達成率・心拍などは値が保存されている記録だけを集計します。</div></div>';show('shist');if(preserve)bd.scrollTop=top;setTimeout(function(){var xs=document.querySelectorAll('[data-graph-end]');for(var i=0;i<xs.length;i++)xs[i].scrollLeft=xs[i].scrollWidth;},0);
 }
 function showHistGraph(){renderHistGraph(false);}
-function trainingDates(snapshot){var map={},out=[],ss=(snapshot||gS()).filter(function(s){return s&&s.date&&sessionHasTrainingActivity(s);});for(var i=0;i<ss.length;i++)map[ss[i].date]=ss[i];if(HD)for(var h=0;h<HD.length;h++)if(HD[h]&&HD[h].d&&!isHistoryDateDeleted(HD[h].d)&&!map[HD[h].d])map[HD[h].d]={date:HD[h].d,exercises:[]};for(var d in map)out.push(map[d]);out.sort(function(a,b){return String(b.date).localeCompare(String(a.date));});return out;}
+function trainingDates(snapshot){var map=Object.create(null),out=[],ss=(snapshot||gS()).filter(function(s){return s&&s.date&&sessionHasTrainingActivity(s);});for(var i=0;i<ss.length;i++)map[ss[i].date]=ss[i];if(HD)for(var h=0;h<HD.length;h++)if(HD[h]&&HD[h].d&&!isHistoryDateDeleted(HD[h].d)&&!map[HD[h].d])map[HD[h].d]={date:HD[h].d,exercises:[]};for(var d in map)out.push(map[d]);out.sort(function(a,b){return String(b.date).localeCompare(String(a.date));});return out;}
 function showHistDaily(){
-  dbg('renderDailyHistory called');var bd=document.getElementById('hist-bd'),snapshot=gS(),ss=trainingDates(snapshot),legacyByDate={};if(HD)HD.forEach(function(h){if(h&&!isHistoryDateDeleted(h.d))(legacyByDate[h.d]||(legacyByDate[h.d]=[])).push(h);});dbg('daily records count='+ss.length);
+  dbg('renderDailyHistory called');var bd=document.getElementById('hist-bd'),snapshot=gS(),ss=trainingDates(snapshot),legacyByDate=Object.create(null);if(HD)HD.forEach(function(h){if(h&&!isHistoryDateDeleted(h.d))(legacyByDate[h.d]||(legacyByDate[h.d]=[])).push(h);});dbg('daily records count='+ss.length);
   bd.innerHTML=histTabs('daily')+'<div id="hist-cal"></div><div class="sec-title">日別一覧</div><div class="hist-list" id="daily-list"></div>';
   if(!S.histMonth){var base=ss[0]?new Date(ss[0].date):new Date();S.histMonth=base.getFullYear()+'-'+p2(base.getMonth()+1);}
   renderHistoryCalendar();
@@ -4071,7 +4234,7 @@ function showHistDaily(){
       +'<div class="daily-stat"><div class="k">筋トレ</div><div class="v">'+d.sets+'set</div></div>'
       +'<div class="daily-stat"><div class="k">総負荷</div><div class="v">'+fmtKg(d.volume||0)+'</div></div>'
       +'<div class="daily-stat"><div class="k">PR</div><div class="v">'+prs+'</div></div></div>'
-      +'<div class="daily-sub">部位 '+(d.parts.join(' / ')||'-')+'<br>ウォーキング '+walk+(d.bodyCount?' / 自重・未記録 '+d.bodyCount+'set':'')+'</div>';
+      +'<div class="daily-sub">部位 '+esc(d.parts.join(' / ')||'-')+'<br>ウォーキング '+walk+(d.bodyCount?' / 自重・未記録 '+d.bodyCount+'set':'')+'</div>';
     card.onclick=(function(date){return function(){openDailyDetail(date);};})(ss[i].date);list.appendChild(card);
   }
   show('shist');
@@ -4089,14 +4252,14 @@ function mainPartClassForSession(sess){
   return best?partClass(best):'';
 }
 function renderHistoryCalendar(){
-  var el=document.getElementById('hist-cal');if(!el)return;var ss=gS(),has={};
+  var el=document.getElementById('hist-cal');if(!el)return;var ss=gS(),has=Object.create(null);
   for(var i=0;i<ss.length;i++)if(ss[i].date&&sessionHasTrainingActivity(ss[i]))has[ss[i].date]=mainPartClassForSession(ss[i]);
-  if(HD)for(var h=0;h<HD.length;h++){var hh=HD[h];if(hh&&hh.d&&!isHistoryDateDeleted(hh.d)&&!has.hasOwnProperty(hh.d))has[hh.d]=partClass(hh.p)||'';}
+  if(HD)for(var h=0;h<HD.length;h++){var hh=HD[h];if(hh&&hh.d&&!isHistoryDateDeleted(hh.d)&&!Object.prototype.hasOwnProperty.call(has,hh.d))has[hh.d]=partClass(hh.p)||'';}
   var parts=(S.histMonth||toDay().slice(0,7)).split('-'),y=parseInt(parts[0],10),m=parseInt(parts[1],10)-1;
   var first=new Date(y,m,1),last=new Date(y,m+1,0),start=first.getDay(),days=last.getDate(),html='<div class="daily-cal"><div class="cal-head"><button class="cal-nav" onclick="moveHistMonth(-1)">前月</button><div class="cal-title">'+y+'年'+(m+1)+'月</div><button class="cal-nav" onclick="moveHistMonth(1)">次月</button></div><div class="cal-grid">';
   ['日','月','火','水','木','金','土'].forEach(function(w){html+='<div class="cal-wd">'+w+'</div>';});
   for(var b=0;b<start;b++)html+='<div></div>';
-  for(var d=1;d<=days;d++){var date=y+'-'+p2(m+1)+'-'+p2(d),hasIt=has.hasOwnProperty(date),cls=hasIt?('cal-day has '+(has[date]||'')).trim():'cal-day';html+='<button class="'+cls+'" '+(hasIt?'onclick="openDailyDetail(\''+date+'\')"':'disabled')+'>'+d+'</button>';}
+  for(var d=1;d<=days;d++){var date=y+'-'+p2(m+1)+'-'+p2(d),hasIt=Object.prototype.hasOwnProperty.call(has,date),cls=hasIt?('cal-day has '+(has[date]||'')).trim():'cal-day';html+='<button class="'+cls+'" '+(hasIt?'onclick="openDailyDetail(\''+date+'\')"':'disabled')+'>'+d+'</button>';}
   html+='</div></div>';el.innerHTML=html;
 }
 function moveHistMonth(delta){var p=(S.histMonth||toDay().slice(0,7)).split('-'),d=new Date(parseInt(p[0],10),parseInt(p[1],10)-1+delta,1);S.histMonth=d.getFullYear()+'-'+p2(d.getMonth()+1);renderHistoryCalendar();}
@@ -4113,9 +4276,9 @@ function openDailyDetail(date){
   if(!liveRefs.length&&!legacy.length){wrap.innerHTML='<div class="hist-row"><div class="hist-row-title">記録なし</div></div>';show('shist');return;}
   for(var ri=0;ri<liveRefs.length;ri++){
     var ex=liveRefs[ri].ex,ei=liveRefs[ri].index;
-    if(ex.type==='walking'||ex.cardio){var row=document.createElement('div');row.className='hist-row';row.innerHTML='<div class="hist-row-title">有酸素 / '+esc(ex.parent_name||ex.name||'ウォーキング')+'</div><div class="hist-row-sub">編集できます</div><div class="row-actions"><button class="mini-btn" onclick="openWalkEdit('+si+','+ei+',\'daily:'+date+'\')">編集</button><button class="mini-btn red" onclick="deleteWalkRecord('+si+','+ei+',\'daily:'+date+'\')">歩行記録を削除</button></div>';wrap.appendChild(row);continue;}
+    if(ex.type==='walking'||ex.cardio){var row=document.createElement('div');row.className='hist-row';row.innerHTML='<div class="hist-row-title">有酸素 / '+esc(ex.parent_name||ex.name||'ウォーキング')+'</div><div class="hist-row-sub">編集できます</div><div class="row-actions"><button class="mini-btn" onclick="openWalkEdit('+si+','+ei+',\'daily:'+escJS(date)+'\')">編集</button><button class="mini-btn red" onclick="deleteWalkRecord('+si+','+ei+',\'daily:'+escJS(date)+'\')">歩行記録を削除</button></div>';wrap.appendChild(row);continue;}
     var box=document.createElement('div');box.className='hist-row';var sets=ex.sets||[],vol=0,body=0,lines='';
-    for(var k=0;k<sets.length;k++){var st=sets[k],v=calcSetVolume(st);vol+=v;if(!v)body++;var r=Number(st.actualReps||st.actual_reps||st.reps||0)||0,w=Number(st.weight_kg||0)||0;lines+='<div class="detail-set"><div class="setno">'+(st.order||k+1)+'set</div><div><b>'+esc(setDesc(ex.part,st))+'</b><div class="calc">'+(v?(fmt(w)+'kg × '+r+' = '+fmtKg(v)):'自重・重量未記録')+' / '+esc(st.variation||st.memo||'標準')+'</div></div><div class="detail-actions"><button class="mini-btn" onclick="openSetEdit('+si+','+ei+','+k+',\'daily:'+date+'\')">編集</button><button class="mini-btn red" onclick="deleteSetRecord('+si+','+ei+','+k+',\'daily:'+date+'\')">セット削除</button></div></div>';}
+    for(var k=0;k<sets.length;k++){var st=sets[k],v=calcSetVolume(st);vol+=v;if(!v)body++;var r=Number(st.actualReps||st.actual_reps||st.reps||0)||0,w=Number(st.weight_kg||0)||0;lines+='<div class="detail-set"><div class="setno">'+esc(st.order||k+1)+'set</div><div><b>'+esc(setDesc(ex.part,st))+'</b><div class="calc">'+(v?(fmt(w)+'kg × '+r+' = '+fmtKg(v)):'自重・重量未記録')+' / '+esc(st.variation||st.memo||'標準')+'</div></div><div class="detail-actions"><button class="mini-btn" onclick="openSetEdit('+si+','+ei+','+k+',\'daily:'+escJS(date)+'\')">編集</button><button class="mini-btn red" onclick="deleteSetRecord('+si+','+ei+','+k+',\'daily:'+escJS(date)+'\')">セット削除</button></div></div>';}
     box.innerHTML='<div class="hist-row-title">'+esc(ex.part)+' / '+esc(ex.parent_name||ex.name)+'</div><div class="hist-row-sub">'+sets.length+'set / 合計 '+fmtKg(vol)+(body?' / 自重・未記録 '+body+'set':'')+'</div>'+lines;wrap.appendChild(box);
   }
   for(var li=0;li<legacy.length;li++){
@@ -4163,7 +4326,7 @@ function histExerciseRow(sess,si,ex,ei){
   return d;
 }
 function showHistPart(part){
-  S.histPart=part;var bd=document.getElementById('hist-bd'),ss=gS(),map={};
+  S.histPart=part;var bd=document.getElementById('hist-bd'),ss=gS(),map=Object.create(null);
   if(part==='__top__'){var counts={};for(var ci=0;ci<ss.length;ci++)for(var cj=0;cj<(ss[ci].exercises||[]).length;cj++){var cp=ss[ci].exercises[cj].part||'その他';counts[cp]=(counts[cp]||0)+1;}bd.innerHTML=histTabs('part')+'<div class="sec-title">部位から履歴を見る</div><div class="hist-parts" id="hist-parts"></div>';var pg=document.getElementById('hist-parts');for(var cpi=0;cpi<PARTS.length;cpi++){var cpart=PARTS[cpi],cc=counts[cpart]||0,d=document.createElement('div');d.className='hist-card '+partClass(cpart);d.innerHTML='<div class="hn">'+esc(cpart)+'</div><div class="hs">'+cc+'件の記録</div>';d.onclick=(function(p){return function(){showHistPart(p);};})(cpart);pg.appendChild(d);}show('shist');return;}
 
   for(var si=0;si<ss.length;si++)for(var ei=0;ei<(ss[si].exercises||[]).length;ei++){var ex=ss[si].exercises[ei];if(ex.part!==part)continue;var n=ex.parent_name||ex.name;if(!map[n])map[n]={count:0,last:ss[si].date};map[n].count++;if(ss[si].date>map[n].last)map[n].last=ss[si].date;}
@@ -4185,7 +4348,7 @@ function showHistSets(si,ei){
   var ss=gS(),sess=ss[si],ex=sess&&sess.exercises&&sess.exercises[ei];if(!ex)return;
   var bd=document.getElementById('hist-bd');bd.innerHTML='<div class="sec-title"><button class="mini-btn" onclick="showHistExercise(\''+escJS(ex.part)+'\',\''+escJS(ex.parent_name||ex.name)+'\')">← 戻る</button> '+esc(sess.date)+' '+esc(ex.parent_name||ex.name)+' <button class="mini-btn red" onclick="deleteExerciseRecord('+si+','+ei+',\'hist\')">この日の全'+(ex.sets||[]).length+'セットを削除</button></div><div class="hist-list" id="hist-sets"></div>';
   var list=document.getElementById('hist-sets'),sets=ex.sets||[];
-  for(var i=0;i<sets.length;i++){var st=sets[i],r=document.createElement('div');r.className='hist-row';r.innerHTML='<div class="hist-row-title">Set '+(st.order||i+1)+'　'+esc(setDesc(ex.part,st))+'　'+(st.achieved?'✓':'✗')+'</div><div class="hist-row-sub">予定 '+esc(st.planned_reps||'-')+' / '+esc(st.variation||st.memo||'標準')+'</div><div class="row-actions"><button class="mini-btn" onclick="openSetEdit('+si+','+ei+','+i+',\'hist\')">編集</button><button class="mini-btn red" onclick="deleteSetRecord('+si+','+ei+','+i+',\'hist\')">セット削除</button></div>';r.onclick=(function(k){return function(e){if(e.target.tagName==='BUTTON')return;openSetEdit(si,ei,k);};})(i);list.appendChild(r);}
+  for(var i=0;i<sets.length;i++){var st=sets[i],r=document.createElement('div');r.className='hist-row';r.innerHTML='<div class="hist-row-title">Set '+esc(st.order||i+1)+'　'+esc(setDesc(ex.part,st))+'　'+(st.achieved?'✓':'✗')+'</div><div class="hist-row-sub">予定 '+esc(st.planned_reps||'-')+' / '+esc(st.variation||st.memo||'標準')+'</div><div class="row-actions"><button class="mini-btn" onclick="openSetEdit('+si+','+ei+','+i+',\'hist\')">編集</button><button class="mini-btn red" onclick="deleteSetRecord('+si+','+ei+','+i+',\'hist\')">セット削除</button></div>';r.onclick=(function(k){return function(e){if(e.target.tagName==='BUTTON')return;openSetEdit(si,ei,k);};})(i);list.appendChild(r);}
   if(!sets.length)list.innerHTML='<div class="hist-row"><div class="hist-row-title">セット記録なし</div></div>';
   show('shist');
 }
@@ -4387,7 +4550,7 @@ function showSet2(){
   document.getElementById('cfg-walk-spd').value=fmt1(wd.speed);
   document.getElementById('cfg-walk-min').value=wd.targetMin;
   var bi=document.getElementById('backup-info'),bd=backupDays(),bc=backupStats();
-  if(bi)bi.innerHTML='端末名: <b style="color:#f4f7fa;">'+esc(deviceName())+'</b><br>💾 '+backupLabel()+'<br>📥 最終インポート: '+esc(lastImportLabel())+'<br>'
+  if(bi)bi.innerHTML='端末名: <b style="color:#f4f7fa;">'+esc(deviceName())+'</b><br>💾 '+esc(backupLabel())+'<br>📥 最終インポート: '+esc(lastImportLabel())+'<br>'
     +'現在の記録: '+bc.total+'件 / 今日: '+bc.today+'件<br>筋トレ: '+bc.strength+'件 / ウォーキング: '+bc.walking+'件<br>'
     +(bd>=7?'<span style="color:#f59e0b;font-weight:900;">7日以上バックアップしていません</span>':'<span style="color:#25c46b;font-weight:900;">バックアップ状態 OK</span>');
   if(bi&&S.exportPending)bi.innerHTML+='<br><button class="wide-btn" onclick="confirmBackupSaved()">ファイルの保存を確認しました</button>';
@@ -4436,7 +4599,11 @@ function expData(){
   try{downloadJSON(payload,'training_backup_'+nowStamp()+'_'+safeDeviceName()+'.json');S.exportPending=toDay();showToast('書き出しを開始しました。保存先のファイルを確認してください','info');showSet2();}
   catch(e){showToast('バックアップを書き出せませんでした','info');}
 }
-function impData(mode){S.impMode=mode||'merge';document.getElementById('imp-f').value='';document.getElementById('imp-f').click();}
+function impData(mode){
+  cancelImport();
+  S.pendingImport={mode:mode==='replace'?'replace':'merge',data:null};
+  var input=document.getElementById('imp-f');input.value='';input.click();
+}
 function validateImport(d){
   if(!plainObject(d)||!Array.isArray(d.sessions))return 'sessionsがありません';
   var map={sessions:'ts',user_exercises:'ue',exercise_meta:'em',interval_prefs:'ip',app_config:'cfg',pr_overrides:'pr_overrides'};
@@ -4452,7 +4619,7 @@ function mergeChoice(a,b,path,ctx){
   if(a===undefined)return cloneData(b);if(b===undefined)return cloneData(a);if(sameData(a,b))return cloneData(a);
   if(/^cfg\.daily_memos\.[^.]+$/.test(path))return chooseRecord(plainObject(a)?a:{memo:a},plainObject(b)?b:{memo:b},ctx);
   if(plainObject(a)&&plainObject(b)){
-    var out=cloneData(a);Object.keys(b).forEach(function(k){out[k]=mergeChoice(a[k],b[k],path+'.'+k,ctx);});return out;
+    var out=cloneData(a);Object.keys(b).forEach(function(k){out[k]=mergeChoice(Object.prototype.hasOwnProperty.call(a,k)?a[k]:undefined,b[k],path+'.'+k,ctx);});return out;
   }
   if(path==='cfg.deleted_history_dates')return Array.from(new Set((a||[]).concat(b||[])));
   if(path==='cfg.device_name'||path==='cfg.last_export'||path==='cfg.last_import'||path==='cfg.last_updated_at')return cloneData(a);
@@ -4481,9 +4648,18 @@ function exerciseMergeMatch(a,b){
 }
 
 function onImp(ev){
-  var f=ev.target.files[0];if(!f)return;var r=new FileReader();
-  r.onload=function(e){try{var d=JSON.parse(e.target.result),err=validateImport(d);if(err){alert('無効なデータです: '+err);return;}S.pendingImport=d;renderImportReview(d,S.impMode||'merge');}catch(err){alert('読込失敗: '+err.message);}};
-  r.onerror=function(){alert('ファイルを読み込めませんでした');};r.readAsText(f);
+  var f=ev.target.files[0],request=S.pendingImport;if(!f||!request)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    if(request!==S.pendingImport)return;
+    try{
+      var data=JSON.parse(e.target.result),err=validateImport(data);
+      if(err){alert('無効なデータです: '+err);return;}
+      renderImportReview(data,request.mode);request.data=data;
+    }catch(err){alert('読込失敗: '+err.message);}
+  };
+  reader.onerror=function(){if(request===S.pendingImport)alert('ファイルを読み込めませんでした');};
+  reader.readAsText(f);
 }
 function syncIds(data){var ids={},s=(data&&data.sessions)||[];for(var i=0;i<s.length;i++)for(var j=0;j<(s[i].exercises||[]).length;j++){var ex=s[i].exercises[j];if(ex.cardio)ids[ex.cardio.id||ex.id]=ex.cardio.updatedAt||ex.updatedAt||'';for(var k=0;k<(ex.sets||[]).length;k++)ids[ex.sets[k].id]=ex.sets[k].updatedAt||'';}return ids;}
 function importValues(data,mode,ctx){
@@ -4491,30 +4667,42 @@ function importValues(data,mode,ctx){
   values.ts=mode==='replace'?cloneData(data.sessions):mergeSessions(gS(),data.sessions,ctx);
   var fields={user_exercises:'ue',exercise_meta:'em',interval_prefs:'ip',pr_overrides:'pr_overrides'};
   Object.keys(fields).forEach(function(f){if(!(f in data))return;var key=fields[f],current=lsGet(key,{});values[key]=mode==='replace'?cloneData(data[f]):(key==='ue'?mergeNamedLists(current,data[f],ctx):mergeChoice(current,data[f],key,ctx));});
-  var cfg=mode==='replace'?cloneData(data.app_config||{}):mergeChoice(old,data.app_config||{},'cfg',ctx);
-  cfg.device_name=old.device_name||'未設定の端末';if(old.last_export)cfg.last_export=old.last_export;else delete cfg.last_export;
+  var cfg;
+  if('app_config' in data){
+    cfg=mode==='replace'?cloneData(data.app_config):mergeChoice(old,data.app_config,'cfg',ctx);
+    cfg.device_name=old.device_name||'未設定の端末';if(old.last_export)cfg.last_export=old.last_export;else delete cfg.last_export;
+  }else cfg=cloneData(old);
   cfg.last_import=new Date().toISOString();values.cfg=cfg;return values;
 }
-function importPlan(data){
-  var ctx={policy:'current',conflicts:0,ambiguous:0,add:0},values=importValues(data,'merge',ctx);
+function importPlan(data,mode){
+  var ctx={policy:'current',conflicts:0,ambiguous:0,add:0};
+  if(mode!=='replace')importValues(data,'merge',ctx);
   return {add:ctx.add,upd:ctx.conflicts,conflicts:ctx.conflicts,ambiguous:ctx.ambiguous,current:backupStats(),file:backupStats(data)};
 }
 function renderImportReview(data,mode){
-  var p=importPlan(data),el=document.getElementById('import-review');if(!el)return;
+  var p=importPlan(data,mode),el=document.getElementById('import-review');if(!el)return;
+  var replace=mode==='replace',details,action;
+  if(replace){
+    details='<b style="color:#ef4444;">端末のトレーニング記録をすべてファイルの内容に置き換えます。</b><br>'
+      +('app_config' in data?'日別メモやウォーキング設定などのアプリ設定も置き換えます。端末名と最終バックアップ日はこの端末の値を使います。':'このファイルにはアプリ設定がありません。日別メモやウォーキング設定などはこの端末に残ります。')+'<br>'
+      +'種目登録・種目設定・インターバル設定・PRは、ファイルに含まれる種類だけを置き換えます。';
+    action='<button class="wide-btn red" onclick="executeImport(&quot;replace&quot;)">上書きインポート実行</button>';
+  }else{
+    details='結合時の見込み: 追加 '+p.add+'件 / 内容の競合 '+p.conflicts+'項目<br>'
+      +(p.ambiguous?'同一記録か判定できない旧データ '+p.ambiguous+'件は別記録として保持します。<br>':'')
+      +'<label>内容が競合した項目 <select id="import-conflict-policy"><option value="current">この端末の内容を残す</option><option value="incoming">ファイルの内容を採用する</option></select></label><br>'
+      +'端末側だけの記録・メモは残ります。更新日時が新しい記録を反映し、同時刻などの競合は上の選択に従います。';
+    action='<button class="wide-btn" onclick="executeImport(&quot;merge&quot;)">結合インポート実行</button>';
+  }
   el.style.display='block';
-  el.innerHTML='<b>インポート確認</b><br>方式: '+(mode==='replace'?'上書きインポート':'結合インポート')+'<br>'
+  el.innerHTML='<b>インポート確認</b><br>方式: '+(replace?'上書きインポート':'結合インポート')+'<br>'
     +'ファイル端末: '+esc(data.device_name||data.app_config&&data.app_config.device_name||'未設定')+'<br>'
     +'作成日時: '+esc(data.created_at||data.exported_at||'-')+'<br>'
     +'現在: '+p.current.total+'件（筋トレ'+p.current.strength+' / 歩行'+p.current.walking+'）<br>'
     +'ファイル: '+p.file.total+'件（筋トレ'+p.file.strength+' / 歩行'+p.file.walking+'）<br>'
-    +'結合時の見込み: 追加 '+p.add+'件 / 内容の競合 '+p.conflicts+'項目<br>'
-    +'ファイルに含まれない設定・PR項目は変更しません。<br>'
-    +(p.ambiguous?'同一記録か判定できない旧データ '+p.ambiguous+'件は別記録として保持します。<br>':'')
-    +'<label>内容が競合した項目 <select id="import-conflict-policy"><option value="current">この端末の内容を残す</option><option value="incoming">ファイルの内容を採用する</option></select></label><br>'
-    +(mode==='replace'?'<span style="color:#ef4444;font-weight:900;">上書きは現在データを置き換えます。実行前に確認します。</span>':'<span style="color:#22d3ee;font-weight:900;">結合は端末側だけの記録・メモを残します。更新日時が新しい記録は反映し、同時刻等の競合は上の選択に従います。</span>')
-    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;"><button class="wide-btn dk" onclick="cancelImport()">キャンセル</button><button class="wide-btn" onclick="executeImport(&quot;merge&quot;)">結合インポート実行</button><button class="wide-btn red" style="grid-column:span 2" onclick="executeImport(&quot;replace&quot;)">上書きインポート実行</button></div>';
+    +details+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;"><button class="wide-btn dk" onclick="cancelImport()">キャンセル</button>'+action+'</div>';
 }
-function cancelImport(){S.pendingImport=null;var el=document.getElementById('import-review');if(el)el.style.display='none';}
+function cancelImport(){S.pendingImport=null;var el=document.getElementById('import-review');if(el){el.style.display='none';el.innerHTML='';}}
 function newer(a,b){return String(a||'')>=String(b||'');}
 function mergeSets(dst,src,ctx){
   var out=cloneData(dst||[]);
@@ -4548,7 +4736,7 @@ function mergeSessions(current,incoming,ctx){
   out.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});return out;
 }
 function mergeNamedLists(a,b,ctx){
-  var out=cloneData(a||{});Object.keys(b||{}).forEach(function(part){out[part]=out[part]||[];(b[part]||[]).forEach(function(e){var idx=-1;for(var i=0;i<out[part].length;i++)if(out[part][i].name===e.name){idx=i;break;}if(idx<0)out[part].push(cloneData(e));else out[part][idx]=mergeChoice(out[part][idx],e,'ue.'+part+'.'+e.name,ctx);});});return out;
+  var out=cloneData(a||{});Object.keys(b||{}).forEach(function(part){if(!Array.isArray(out[part]))out[part]=[];(b[part]||[]).forEach(function(e){var idx=-1;for(var i=0;i<out[part].length;i++)if(out[part][i].name===e.name){idx=i;break;}if(idx<0)out[part].push(cloneData(e));else out[part][idx]=mergeChoice(out[part][idx],e,'ue.'+part+'.'+e.name,ctx);});});return out;
 }
 function baseBestForNames(part,names){var b=0;for(var i=0;i<names.length;i++)b=Math.max(b,getPRV(part,names[i]));return b;}
 function markPrFlags(snapshot){
@@ -4573,7 +4761,10 @@ function refreshAfterImport(prev){
   else showSet2();
 }
 function executeImport(mode){
-  var d=S.pendingImport;if(!d){alert('インポートするファイルがありません');return;}
+  var request=S.pendingImport;
+  if(!request||!request.data){alert('インポートするファイルがありません');return;}
+  if(request.mode!==mode){showToast('選んだ方式の実行ボタンを押してください','info');return;}
+  var d=request.data;
   var err=validateImport(d);if(err){alert('インポートを中止しました: '+err);return;}
   if(S.intervalRef||S.wk&&walkStarted()){showToast('進行中の種目・ウォーキングを終了してからインポートしてください','info');return;}
   if(mode==='replace'&&!confirm('現在のデータをバックアップファイルで上書きします。保存済みデータが置き換わります。実行しますか？'))return;
