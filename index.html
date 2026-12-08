@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-a8qH3o39GGZ6D2evSaLXw7jyB4MVXjQ3PR3WDgl5xmk='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-d7RkpSpmiLa8vQybMjTO8P9RSbYXH/lehW0waqONqo4='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1013,7 +1013,41 @@ html[data-gym=shinbori] .facility-controls{background:#151515;border-bottom:1px 
 :where([data-gym=shinbori]) .timer-track{stroke:#454545;}
 :where([data-gym=shinbori]) .settings-brand{border-left:4px solid var(--fit-yellow);}
 :where([data-gym=shinbori]) .launch-splash{background:#111;}
-:where([data-gym=shinbori]) .launch-splash::before{filter:grayscale(1);opacity:.75;}
+/* グリップ穴とリムの黄緑の目印で、起動時にプレートの回転が見える。 */
+:where([data-gym=shinbori]) .launch-splash::before{
+  background:
+    radial-gradient(circle closest-side,#101010 10%,#b1b1b1 10.8%,#666 13%,#202020 15%,transparent 16%),
+    radial-gradient(ellipse 19% 7% at 50% 20%,#101010 90%,#666 98%,transparent),
+    radial-gradient(ellipse 9% 15% at 25% 64%,#101010 88%,#626262 98%,transparent),
+    radial-gradient(ellipse 9% 15% at 75% 64%,#101010 88%,#626262 98%,transparent),
+    radial-gradient(circle closest-side,transparent 81%,#181818 82% 87%,transparent 88%),
+    conic-gradient(from 198deg,transparent 0 8deg,var(--fit-yellow) 8deg 13deg,transparent 13deg),
+    linear-gradient(145deg,#535353,#2c2c2c 46%,#181818);
+  border-color:#616161;box-shadow:inset -5px -8px 16px #151515,0 12px 36px #070707;
+}
+@media(prefers-reduced-motion:no-preference){
+  html[data-gym=shinbori] .launch-splash:not([hidden])::before{animation:fit-start-plate 1.65s cubic-bezier(.25,.58,.26,1) both;}
+  html[data-gym=shinbori] .launch-splash:not([hidden]) .launch-copy{animation-duration:.75s;}
+  html[data-gym=shinbori] .launch-splash:not([hidden]) .launch-main{
+    animation:fit-start-title .9s .3s cubic-bezier(.22,.65,.26,1) both;
+  }
+  @supports ((background-clip:text) or (-webkit-background-clip:text)){
+    @media(forced-colors:none){
+      html[data-gym=shinbori] .launch-splash:not([hidden]) .launch-main{
+        width:fit-content;max-width:100%;
+        background:linear-gradient(105deg,var(--fit-yellow) 36%,#aad520 40%,#f3ffb0 44%,#fff 46% 54%,#f3ffb0 56%,#aad520 60%,var(--fit-yellow) 64%) 100% 50% / 300% 100% no-repeat;
+        -webkit-background-clip:text;background-clip:text;color:transparent;
+        animation:fit-start-title .9s .3s cubic-bezier(.22,.65,.26,1) both,fit-start-shine 1.45s .74s ease-in-out both;
+      }
+    }
+  }
+  @keyframes fit-start-shine{
+    from{background-position:100% 50%;}
+    to{background-position:0% 50%;}
+  }
+  @keyframes fit-start-plate{from{transform:translate(9%,-5%) rotate(-95deg);}to{transform:none;}}
+  @keyframes fit-start-title{from{opacity:0;transform:translateX(-.22em);}to{opacity:1;transform:none;}}
+}
 :where([data-gym=shinbori]) .launch-copy::before{background:var(--fit-yellow);box-shadow:44px 0 #71900b;}
 :where([data-gym=shinbori]) .launch-main,:where([data-gym=shinbori]) .launch-splash:focus-visible,:where([data-gym=shinbori]) .gym-note[href],:where([data-gym=shinbori]) #weight-machine-source{color:var(--fit-yellow);}
 @media(hover:hover){
@@ -1088,8 +1122,9 @@ html[data-gym="shinbori"] #h-pg .pcard:focus-visible{outline:2px solid #cdfd05;o
 html[data-gym="shinbori"] #h-pg .fit31-figure{display:grid;place-items:center;width:36px;height:49px;}
 html[data-gym="shinbori"] #h-pg .fit31-body{display:block;width:34px;height:49px;}
 html[data-gym="shinbori"] #h-pg .fit31-heading{min-width:0;display:block;}
-html[data-gym="shinbori"] #h-pg .fit31-heading strong{display:block;color:var(--partA);font-size:clamp(21px,5.3vw,27px);font-weight:900;line-height:1.16;letter-spacing:.02em;}
-html[data-gym="shinbori"] #h-pg .fit31-caption{display:block;margin-top:3px;font-size:13px;font-weight:700;line-height:1.3;color:#fff;overflow-wrap:anywhere;}
+html[data-gym="shinbori"] #h-pg .fit31-heading strong{position:relative;display:block;padding-left:9px;color:#fff;font-size:clamp(21px,5.3vw,27px);font-weight:900;line-height:1.16;letter-spacing:.02em;}
+html[data-gym="shinbori"] #h-pg .fit31-heading strong::before{content:"";position:absolute;left:0;top:10%;height:80%;width:4px;border-radius:2px;background:var(--partA);}
+html[data-gym="shinbori"] #h-pg .fit31-caption{display:block;margin-top:3px;padding-left:9px;font-size:13px;font-weight:700;line-height:1.3;color:#ccc;overflow-wrap:anywhere;}
 html[data-gym="shinbori"] #h-pg .fit31-meta{grid-column:1/-1;border-top:1px solid #444;display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 9px;padding-top:4px;font-size:11px;color:#c3c3c3;line-height:1.35;letter-spacing:0;}
 html[data-gym="shinbori"] #h-pg .fit31-meta b{color:#f5f5f5;font-weight:700;font-variant-numeric:tabular-nums;}
 html[data-gym="shinbori"] #h-pg .fit31-gap{grid-column:1/-1;line-height:1.2;font-size:11px;color:#ffd397;font-weight:700;}
@@ -1367,7 +1402,7 @@ html[data-gym="shinbori"] .fit31-plate-kind{font-size:.75rem;color:#cdd3d0;line-
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.31.3</div>
+    <div class="app-version">v3.31.6</div>
   </div>
   <div class="scroll">
     <div class="hero-wrap"><div class="home-hero">
@@ -1756,7 +1791,7 @@ html[data-gym="shinbori"] .fit31-plate-kind{font-size:.75rem;color:#cdd3d0;line-
     <div class="hdr-title">設定</div><div class="hdr-r"></div>
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.31.3</div></div></div>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.31.6</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -2674,7 +2709,9 @@ function showLaunchSplash(){
     document.addEventListener('visibilitychange',showLaunchSplash,{once:true});
     return;
   }
-  var splash=document.getElementById('launch-splash'),duration=1500;
+  var splash=document.getElementById('launch-splash');
+  var fitMotion=gymMenu()==='shinbori'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion:no-preference)').matches;
+  var duration=fitMotion?2650:1500;
   splash.style.animationDuration=duration+'ms';
   splash.hidden=false;
   document.getElementById('app').inert=true;
