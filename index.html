@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-YQkZKXjVdoxSpPQSjqmnrR/1fMVascBEX7N5G92MhVs='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-usvOoCEfmAbjcG39V4Z3GG2SYiVR5BV6rpd+qXyNBD0='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1269,6 +1269,84 @@ html[data-gym=shinbori] #sex .ex-arr,html[data-gym=shinbori] #sex .ex-card.done:
   .exercise-heading.wide-title{grid-template-areas:"name name" "art kind";}
   .exercise-heading.wide-title .equipment-kind{align-self:center;}
 }
+/* 種目ガイドの図 */
+.guide-body-map{margin:0;max-width:100%;}
+.guide-body-pair{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,2vw,18px);}
+.guide-body-view{flex:0 1 67px;min-width:0;text-align:center;}
+.guide-body-view svg{width:100%;height:auto;display:block;max-height:122px;}
+.guide-body-view span{display:block;font-weight:700;font-size:12px;line-height:1.45;color:var(--text2,#b7c2c9);}
+.guide-body-map figcaption{font-size:11px;line-height:1.5;color:var(--text2,#b7c2c9);text-align:center;margin-top:4px;}
+
+.em-guide{margin:12px 0 0;color:var(--text);text-align:left;}
+.em-intro{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.em-intro strong{font-size:14px;}
+.em-play{border:1px solid var(--line2,#536372);background:var(--bg2,#19252b);color:var(--text,#eef4f6);padding:7px 14px;min-height:44px;border-radius:7px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;}
+.em-play:focus-visible{outline:2px solid var(--blue,#71cfff);outline-offset:2px;}
+.em-pair{display:grid;grid-template-columns:minmax(0,1fr) 1.1em minmax(0,1fr);gap:3px;align-items:center;max-width:370px;margin:0 auto;}
+.em-pair figure{margin:0;padding:3px 2px 6px;border:1px solid #39454d;border-radius:8px;background:#10191e;text-align:center;overflow:hidden;}
+.em-pair svg{display:block;width:100%;max-height:118px;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.em-pair figcaption{color:#cfdae0;font-size:12px;font-weight:650;}
+.em-arrow{color:var(--muted,#b9c6cf);text-align:center;}
+.em-guide p{font-size:13px;line-height:1.6;margin:7px 0 0;color:var(--text,#eef4f6);}
+.em-floor{stroke:#3e4e55;stroke-width:.9;}
+.em-machine{stroke:#8095a1;stroke-width:2.5;}
+.em-metal,.em-pad{stroke:#a3b6bf;stroke-width:3.5;}
+.em-pad{fill:#3d545e;stroke-width:1.6;}
+.em-wire{stroke:#c7d0d1;stroke-width:1.5;}
+.em-leg{stroke:#94a8bd;stroke-width:6;}
+.em-shoe{stroke:#d2dde0;stroke-width:4;}
+.em-shirt,.em-sleeve{fill:var(--blue,#79aeef);stroke:var(--blue,#79aeef);stroke-width:2.5;}
+.em-sleeve{fill:none;stroke-width:6.8;}
+.em-neck,.em-arm{stroke:#d9c3b2;stroke-width:4.5;}
+.em-head,.em-hand{fill:#e7cebb;}
+.em-grip{stroke:#bfced2;stroke-width:1.3;fill:#546771;}
+@media(prefers-reduced-motion:reduce){.em-play{display:none;}}
+.em-far-limb{stroke:#788b96;stroke-width:4.5;}
+
+.em-cardio-far-leg{stroke:#5d7082;stroke-width:5;}
+.em-cardio-far-shoe{stroke:#8698a4;stroke-width:3.2;}
+.em-cardio-far-arm{stroke:#907e73;stroke-width:3.8;}
+.em-cardio-link{stroke:#93aab7;stroke-width:1.6;}
+.em-cardio-pedal{stroke:#96c7cf;stroke-width:2.5;}
+
+:root{--guide-main:#ffc45d;--guide-sub:#90d9ef;}
+html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
+.muscle-lines{margin:0;display:grid;gap:4px;}
+.muscle-lines>div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px;align-items:baseline;}
+.muscle-lines dt,.muscle-lines dd{margin:0;}
+.muscle-lines dt{font-size:12px;font-weight:750;color:var(--text2);}
+.muscle-lines dt::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--guide-main);}
+.muscle-lines .support dt::before{background:repeating-linear-gradient(135deg,var(--guide-sub) 0 2px,#223740 2px 4px);outline:1px solid var(--guide-sub);outline-offset:-1px;}
+.muscle-lines dd{color:var(--text);overflow-wrap:anywhere;line-height:1.5;}
+.ex-card .muscle-lines{font-size:13px;margin:8px 0 5px;}
+.card-muscle-guide{display:grid;grid-template-columns:minmax(0,1fr) clamp(66px,24%,112px);gap:8px;align-items:center;}
+.card-muscle-copy{min-width:0;display:grid;gap:4px;}
+.card-muscle-guide .muscle-lines{margin:0;}
+.card-muscle-guide .guide-body-map{width:100%;}
+.card-muscle-guide .guide-body-pair{gap:4px;}
+.card-muscle-guide .guide-body-view{flex:1 1 0;}
+.card-muscle-guide .guide-body-view svg{max-height:86px;}
+.card-muscle-guide .guide-body-view span{font-size:11px;}
+@container (max-width:235px){
+  .card-muscle-guide{gap:6px;}
+  .card-muscle-guide .muscle-lines>div{display:block;}
+}
+.exercise-guide{margin:12px 16px;padding:14px;border:1px solid var(--line2);border-radius:9px;background:var(--bg3);color:var(--text);}
+.exercise-guide h3{margin:0 0 10px;font-size:17px;}
+.guide-anatomy{display:grid;grid-template-columns:minmax(120px, .9fr) minmax(0,1fr);gap:14px;align-items:center;}
+.exercise-guide .muscle-lines{gap:12px;font-size:15px;}
+.exercise-guide .muscle-lines>div{display:block;}
+.exercise-guide .muscle-lines dd{margin-top:2px;font-weight:650;}
+.guide-note{font-size:13px;line-height:1.55;color:var(--text2);margin:10px 0 0;}
+.exercise-guide .guide-reference{font-size:13px;color:var(--text2);margin:0 0 8px;}
+#pv-acts{flex:none;border-top:1px solid var(--line);background:var(--bg2);padding:8px 16px max(8px,var(--safe-b));}
+#pv-acts .wide-btn{min-height:48px;padding:10px;}
+.cardio-guide{margin:8px 0 12px;}
+.cardio-guide>summary{padding:8px 0;cursor:pointer;color:var(--text);font-weight:700;}
+.cardio-guide .exercise-guide{margin:6px 0;}
+#ed-guide-field[hidden]{display:none;}
+#ed-guide-source{width:100%;min-width:0;}
+@media(min-width:600px){.guide-anatomy{grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:28px;}}
 </style>
 </head>
 <body>
@@ -1313,6 +1391,7 @@ html[data-gym=shinbori] #sex .ex-arr,html[data-gym=shinbori] #sex .ex-card.done:
     <div class="modal-title" id="ed-title">種目編集</div>
     <div class="form-grid">
       <div class="field full"><label>表示名</label><input id="ed-name" type="text" autocomplete="off"><div class="field-note" id="ed-internal"></div></div>
+      <div class="field full" id="ed-guide-field" hidden><label for="ed-guide-source">筋肉図の参考にする種目</label><select id="ed-guide-source" class="graph-select"></select></div>
       <div class="field"><label>標準重量 kg</label><input id="ed-w" type="number" step="0.01" inputmode="decimal"></div>
       <div class="field"><label>標準レップ</label><input id="ed-r" type="number" step="1" inputmode="numeric"></div>
       <div class="field"><label for="ed-step" id="ed-step-label">重量刻み kg</label><input id="ed-step" type="number" min="0.1" step="0.01" inputmode="decimal" aria-describedby="ed-levels"></div>
@@ -1473,7 +1552,7 @@ html[data-gym=shinbori] #sex .ex-arr,html[data-gym=shinbori] #sex .ex-card.done:
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.35.1</div>
+    <div class="app-version">v3.36.1</div>
   </div>
   <button class="gym-switch" id="home-gym" type="button" aria-haspopup="dialog" aria-controls="gym-choice" onclick="openGymChoice()">
     <span><small>現在のジム</small><strong id="home-gym-name"></strong></span>
@@ -1511,7 +1590,7 @@ html[data-gym=shinbori] #sex .ex-arr,html[data-gym=shinbori] #sex .ex-card.done:
   </div>
   <div class="scroll">
     <div class="exercise-add">
-      <input id="exercise-query" type="search" enterkeyhint="search" aria-label="部位内の種目名・器具名を検索" placeholder="種目名・器具名で検索" aria-controls="ex-list" oninput="filterExerciseCards()">
+      <input id="exercise-query" type="search" enterkeyhint="search" aria-label="部位内の種目・器具・筋肉を検索" placeholder="種目・器具・筋肉で検索" aria-controls="ex-list" oninput="filterExerciseCards()">
       <button class="add-btn" onclick="openAddExercise()">＋ 種目追加</button>
     </div>
     <div class="exercise-results" id="exercise-results" role="status"></div>
@@ -1534,11 +1613,12 @@ html[data-gym=shinbori] #sex .ex-arr,html[data-gym=shinbori] #sex .ex-card.done:
     <div class="hdr-r"></div>
   </div>
   <div class="scroll">
+    <div id="pv-guide"></div>
     <div id="pv-body"></div>
-    <div class="end-grid" id="pv-acts">
-      <button class="wide-btn dk" id="pv-back" onclick="goEx()">戻る</button>
-      <button class="wide-btn" onclick="startFromPreview()">開始</button>
-    </div>
+  </div>
+  <div class="end-grid" id="pv-acts">
+    <button class="wide-btn dk" id="pv-back" onclick="goEx()">戻る</button>
+    <button class="wide-btn" onclick="startFromPreview()">開始</button>
   </div>
 </div>
 <!-- SET -->
@@ -1885,7 +1965,7 @@ html[data-gym=shinbori] #sex .ex-arr,html[data-gym=shinbori] #sex .ex-card.done:
     <div class="hdr-title">設定</div><div class="hdr-r"></div>
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.35.1</div></div></div>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.36.1</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -2882,6 +2962,7 @@ function dismissLaunchSplash(){
   document.getElementById('app').inert=false;
 }
 function beforeScreenChange(id){
+  if(id!=='sprev')stopExerciseMotion();
   if(id!=='sh')dismissLaunchSplash();
   if(id==='si')document.getElementById('recent-history-btn').hidden=!isStrengthPart(S.part);
   if(id!=='si'&&activeScreenId()==='si'){
@@ -3565,6 +3646,645 @@ function exerciseArt(pose,kind,part){
   return tile(drawing);
 }
 
+// 種目ガイドの図と動作
+// 代表的なフォームで活動する筋の目安。名前の部分一致では器具・動作を推定しない。
+var MUSCLE_NAMES={
+  chest:'大胸筋',upperChest:'大胸筋上部',anteriorDelt:'三角筋前部',sideDelt:'三角筋中部',rearDelt:'三角筋後部',
+  biceps:'上腕二頭筋',brachialis:'上腕筋',brachioradialis:'腕橈骨筋',triceps:'上腕三頭筋',anconeus:'肘筋',
+  lats:'広背筋',midTraps:'僧帽筋中部',upperTraps:'僧帽筋上部',rhomboids:'菱形筋',erectors:'脊柱起立筋',
+  serratus:'前鋸筋',outerRotators:'肩の外旋筋群',abs:'腹直筋',obliques:'腹斜筋群',hipFlexors:'腸腰筋',
+  glutes:'大殿筋',gluteMed:'中殿筋・小殿筋',tfl:'大腿筋膜張筋',quads:'大腿四頭筋',hams:'ハムストリングス',
+  adductors:'内転筋群',calves:'下腿三頭筋',gastroc:'腓腹筋'
+};
+var EXERCISE_MUSCLE_PROFILES=new Map();
+(function(){
+  // 動作が一致する登録名だけを列挙する。名前の一致する新堀マシンは正式な保存キーでも参照できるようにする。
+  function add(part,motion,main,sub,names,note){
+    var profile={main:main,sub:sub,motion:motion,note:note||''};
+    names.forEach(function(name){
+      EXERCISE_MUSCLE_PROFILES.set(prefKey(part,name),profile);
+      var menu=SHINBORI_MENU[part];
+      ['（新堀）','（プレートロード・新堀）'].forEach(function(suffix){
+        if(menu.has(name+suffix))EXERCISE_MUSCLE_PROFILES.set(prefKey(part,name+suffix),profile);
+      });
+    });
+  }
+  var pressAssist=['triceps','anteriorDelt'],shoulderPress=['anteriorDelt','sideDelt'];
+  add('胸','bench',['chest'],pressAssist,['ベンチプレス','スミスベンチプレス','ダンベルプレス','フラットベンチ（プレートロード・新堀）','スーパーホリゾンタルベンチプレス']);
+  add('胸','incline',['upperChest'],pressAssist,['インクラインダンベルプレス','スミスインクラインプレス','インクラインベンチプレス','インクラインベンチ（プレートロード・新堀）']);
+  add('胸','decline',['chest'],pressAssist,['デクラインベンチ（プレートロード・新堀）'],'頭側が低いベンチで押す動作です。大胸筋の胸肋部に負荷がかかります。');
+  add('胸','press',['chest'],pressAssist,['チェストプレス','シーテッドチェストプレス']);
+  add('胸','inclinePress',['upperChest'],pressAssist,['コンバージングインクラインチェストプレス']);
+  add('胸','cablePress',['chest'],pressAssist,['ケーブルプレス'],'腕を胸の高さで前へ押す場合の動作です。');
+  add('胸','',['chest'],pressAssist,['ケーブルプレス（中）13下','ケーブルプレス（上）','ケーブルプレス（下）','ケーブルプレス（上）下部狙い','ケーブルプレス（9下）スペシャル'],'滑車の高さと押す方向で、大胸筋にかかる負荷の位置が変わります。');
+  add('胸','',['chest'],['serratus','triceps'],['ケーブルプレス（上）前鋸筋狙い','ケーブルプレス（上）片手ずつ真下 下部・前鋸筋'],'腕を押し出しながら肩甲骨を前に動かすと、前鋸筋も働きます。');
+  add('胸','fly',['chest'],['anteriorDelt'],['ペックフライ','ワイドペックフライ','ペクトラルフライ','バタフライ']);
+  add('胸','cableFly',['chest'],['anteriorDelt'],['ケーブルフライ']);
+  add('胸','dip',['chest'],['triceps','anteriorDelt'],['ディップス'],'胸を狙って上体をやや前に傾ける場合の目安です。');
+
+  var curlAssist=['brachialis','brachioradialis'],extendAssist=['anconeus'];
+  add('腕','standingCurl',['biceps'],curlAssist,['バーベルカール','ダンベルカール','ケーブルカール']);
+  add('腕','curl',['biceps'],curlAssist,['アームカール','プリチャーカール（EZ)']);
+  add('腕','frontCurl',['biceps'],curlAssist,['ISOバイセップカール'],'左右に開いた腕で、それぞれの肘を曲げます。');
+  add('腕','hammerCurl',['brachialis','brachioradialis'],['biceps'],['ハンマーカール']);
+  add('腕','pushdown',['triceps'],extendAssist,['ケーブルプレスダウン','トライセプ  プレスダウン（ケーブル　クロス）','トライセプス  プレスダウン（ケーブル　バー）','トライセプ  プレスダウン（ケーブル　ロープ）']);
+  add('腕','',['triceps'],extendAssist,['ISOトライセップス','ケーブルトライセプスエクステンション','バーベル  トライセプスエクステンション','トライセプス  ケーブルキックバック（ワンハンド）','バーベル  スカルクラッシャー','ワンハンド  トライセプスエクステンション  シッティング','テイトプレス（ワンハンド）']);
+  add('腕','benchDip',['triceps'],['chest','anteriorDelt'],['後ろベンチ腕立て伏せ']);
+  add('腕','pushSeat',['triceps'],['chest','anteriorDelt'],['シーテッドディップ']);
+  add('腕','assistDip',['triceps'],['chest','anteriorDelt'],['アシストディップ'],'上腕三頭筋を狙い、上体を起こして押す場合の目安です。');
+
+  var pullAssist=['biceps','rearDelt'],rowMain=['lats','midTraps'],rowAssist=['biceps','rearDelt','rhomboids'];
+  add('背中','pull',['lats'],pullAssist,['ラットプルダウン','ラットプルダウン・デュアル機','ロータリープルダウン']);
+  add('背中','hang',['lats'],pullAssist,['懸垂']);
+  add('背中','assistHang',['lats'],pullAssist,['アシストチン']);
+  add('背中','pullStraight',['lats'],['rearDelt','triceps'],['ストレートアームプルダウン'],'肩を伸ばす動きには、上腕三頭筋の長頭も関与します。');
+  add('背中','row',rowMain,rowAssist,['シーテッドロウ','シーテッドロー','ロングプル','ロングプル・デュアル機','フロントロウ','バーティカルロウ']);
+  add('背中','',rowMain,rowAssist,['ティーバーロー','インクラインレバーロウ','ハイロウ','ローロウ','ケーブルロウ','ケーブル　サイドプル（ハイロウ）横膝立（左右）','ケーブル　フロントプル（ハイロウ）横膝立（左右）（左右）'],'肘の開き方と引く方向で、広背筋と肩甲骨周辺への負荷配分が変わります。');
+  add('背中','bentRow',rowMain,rowAssist,['ワンハンドダンベルロウ']);
+  add('背中','deadlift',['glutes','quads'],['erectors','hams','adductors'],['デッドリフト'],'床から引く一般的なスタイルの目安です。脊柱起立筋が体幹を支えます。');
+  add('背中','backMachine',['erectors'],[],['バックエクステンション・デュアル機'],'座位で体幹を伸ばす動作の目安です。');
+  add('背中','backExt',['glutes','hams'],['erectors'],['バックエクステンションベンチ'],'背すじを保ち、股関節から上体を起こす場合です。');
+
+  add('肩','overhead',shoulderPress,['triceps'],['コンバージングショルダープレス','ショルダープレス','ショルダープレス（マシン）外','ショルダープレス（マシン）内','ダンベル　ショルダープレス（インクライン）']);
+  add('肩','overheadStand',shoulderPress,['triceps'],['バイキングプレス']);
+  add('肩','',shoulderPress,['triceps'],['スミスショルダープレス','パワーラック   ショルダープレス（フロント）','スミス   ショルダープレス（フロント）','スミス　ショルダープレス（バック）','スミス　ショルダープレス（バック・フロント）','バックプレス','アーノルドプレス（シッティング）','アーノルドプレス（スタンディング）']);
+  add('肩','raise',['sideDelt'],['upperTraps','serratus'],['サイドレイズ','スタンディングラテラルレイズ','ケーブルサイドレイズ','ケーブル サイド レイズ (後ろ通し)'],'腕を横に上げるとき、僧帽筋と前鋸筋は肩甲骨の回転を助けます。');
+  add('肩','',['sideDelt'],['upperTraps','serratus'],['ラテラルレイズ（プレートロード・新堀）']);
+  add('肩','rearFly',['rearDelt'],['midTraps','rhomboids'],['リアデルト（ワイドペックフライ兼用）']);
+  add('肩','',['rearDelt'],['midTraps','rhomboids'],['ケーブル リア レイズ']);
+  add('肩','facepull',['rearDelt','midTraps'],['outerRotators','rhomboids'],['フェイスプル'],'手を顔の両側へ引き分け、肩に外旋を伴う場合の目安です。');
+
+  add('腹','machineCrunch',['abs'],['obliques'],['アブドミナル・デュアル機','アドミナブル']);
+  add('腹','crunch',['abs'],['obliques'],['ベンチ腹筋'],'ベンチで上体を丸めるクランチの場合です。');
+  add('腹','kneelCrunch',['abs'],['obliques'],['ケーブルクランチ']);
+  add('腹','torso',['obliques'],[],['ロータリートルソ','ロータリートーソ'],'左右の内腹斜筋・外腹斜筋が組み合わさって体幹をひねります。');
+  add('腹','sideBend',['obliques'],['erectors'],['サイド腹筋'],'上体を横に曲げる動作の場合です。');
+  add('腹','legraise',['hipFlexors'],['abs','obliques'],['ハンギングレッグレイズ'],'脚を上げる主な力は腸腰筋です。骨盤も巻き上げると腹直筋が強く働きます。');
+  add('腹','flag',['abs','obliques'],['lats','hipFlexors'],['ドラゴンフラッグ'],'腹部が体幹の反りを抑え、広背筋が上半身を固定します。');
+
+  var squatMain=['quads','glutes'];
+  add('足','squat',squatMain,['adductors','erectors'],['バーベルスクワット','スミススクワット','ハーフラック・スクワット']);
+  add('足','',squatMain,['adductors'],['スクワット（スクワット＆カーフ）','ハックスクワット','Vスクワット']);
+  add('足','lunge',squatMain,['adductors','gluteMed'],['ブルガリアンスクワット'],'前脚で体重を支え、股関節の横の筋肉が骨盤を安定させます。');
+  add('足','legpress',squatMain,['adductors'],['パワーレッグプレス']);
+  add('足','horizontalLegpress',squatMain,['adductors'],['シーテッドレッグプレス']);
+  add('足','',squatMain,['adductors'],['レッグプレス']);
+  add('足','legextend',['quads'],[],['レッグエクステンション','レッグエクステンション ROM']);
+  add('足','legcurl',['hams'],['gastroc'],['シーテッドレッグカール ROM']);
+  add('足','prone',['hams'],['gastroc'],['ライイングレッグカール']);
+  add('足','',['hams'],['gastroc'],['レッグカール']);
+  add('足','hipAdduct',['adductors'],[],['ヒップアダクション（内転）'],'左右の脚を閉じる動作です。');
+  add('足','hipAbduct',['gluteMed'],['tfl'],['ヒップアブダクション（外転）'],'左右の脚を外に開く動作です。');
+  add('足','',['calves'],[],['カーフレイズ'],'座位と立位で、ヒラメ筋と腓腹筋にかかる負荷の割合が変わります。');
+  add('足','calf',['calves'],[],['カーフレイズ（スクワット＆カーフ）'],'腓腹筋とヒラメ筋を合わせて下腿三頭筋と呼びます。');
+  add('足','bridge',['glutes'],['hams','adductors'],['ヒップスラストマシン']);
+  add('足','',['glutes'],['hams'],['グルートプレス']);
+
+  add('有酸素','walk',['calves','quads'],['glutes','hams','gluteMed'],['ウォーキング'],'歩行の目安です。足を着くときと蹴り出すときで、主に働く筋肉が変わります。');
+  add('有酸素','',['calves','quads','glutes'],['hams','gluteMed'],['ランニング'],'着地・蹴り出し・脚の振り戻しで、使う筋肉の割合が変わります。');
+  add('有酸素','bike',['quads','glutes'],['hams','calves'],['アップライトバイク']);
+  add('有酸素','recumbent',['quads','glutes'],['hams','calves'],['リカンベントバイク']);
+  add('有酸素','',['quads','glutes'],['hams','calves'],['バイク']);
+  add('有酸素','cross',['quads','glutes'],['hams','calves'],['クロストレーナー'],'脚でペダルを動かす場合の目安です。可動ハンドルを押し引きする場合は腕や背中も使います。');
+})();
+function exerciseMuscleProfile(part,name){
+  if(typeof name!=='string'||!Object.prototype.hasOwnProperty.call(SHINBORI_MENU,part))return null;
+  return EXERCISE_MUSCLE_PROFILES.get(prefKey(part,parentName(part,name)))||null;
+}
+
+// 正面・背面ともホームの全身シルエットと同じ座標を使う。各パスは図の左半身を表す。
+var GUIDE_BODY_FRONT = {
+  chest:'M15.6 20.9Q18.1 18.2 23.6 19.6L23.5 24.8Q21.5 26.7 17.4 25.8Q16.2 25 15.6 20.9Z',
+  upperChest:'M15.9 20.7Q18.7 18.3 23.6 19.6L23.5 21.6Q19.8 20.9 16.8 23.1Z',
+  anteriorDelt:'M13.7 18.6Q15.3 17.4 17.4 18.3L15.8 20.6Q15.9 22.2 14.5 23.7L12.5 24.8Q13.6 22.7 13.7 18.6Z',
+  sideDelt:'M13.8 18.2Q11 18.8 10.3 21.9L9.7 24.7Q11 25.1 12.2 24Q13.5 21.8 13.8 18.2Z',
+  biceps:'M12.3 25Q13.9 24.5 14.5 23.6Q14.4 27.2 12.6 29.6L11.1 31.5 10.1 30.7Q10.8 28.2 12.3 25Z',
+  brachialis:'M12.4 24.2Q11.3 26.9 10.4 29.2L9.6 30.9 9 30.9Q9.3 27.5 10.3 25.1Z',
+  brachioradialis:'M9 31Q10 31.2 10.4 32.2Q9.8 35.1 7.2 38.2L6.2 38.6Q7.3 35.3 9 31Z',
+  serratus:'M16.4 25.7L19 26.8 17.3 27.5Z M17.1 27.4L19.6 28.2 17.9 29.3Z M17.6 29.1L19.9 29.8 18.6 31Z',
+  abs:'M20.1 27.3Q21.8 27.4 23.5 26.5V30L20.4 30.6Z M20.5 31.1L23.5 30.5V33.8L20.5 34.4Z M20.5 35L23.5 34.3V37.8L20.6 38.5Z M20.7 39L23.5 38.5V42.1Q21.6 40.8 20.7 39Z',
+  obliques:'M17.4 30.1L19.6 31.5 20 38.1 22.2 41.5Q18.5 39.7 16.1 37.9Q17.2 34.3 17.4 30.1Z',
+  hipFlexors:'M17.4 37.4Q19 36.9 20.1 38.6L22.4 43.7 21.7 46.2Q21 43.8 18.7 41.4Q17.3 39.6 17.4 37.4Z',
+  tfl:'M15.7 39.8Q16.7 38.9 17.5 39.8L17.7 43 15.2 47.1Q14.4 44.6 15.7 39.8Z',
+  quads:'M15.7 42.3Q18.1 42.5 19.3 44.3Q20 48.3 18.4 53.9L17.7 56.4Q15.1 50.3 15.7 42.3Z M19.6 45.3L21.3 47.2 20 53.9Q19.6 56.3 18 58.5L17.1 57.5Q19.6 51.2 19.6 45.3Z',
+  adductors:'M19.6 42.4Q21.6 42.7 23.5 46.4L21.8 51.4 20.4 54.5Q21.3 49.6 20.6 46.8Z'
+};
+var GUIDE_BODY_BACK = {
+  rearDelt:'M15.6 17.7L17.3 19.9Q16.5 22.1 12.6 24.7L12.1 24Q13.2 21.4 13.2 19.2Z',
+  sideDelt:'M13.6 18.2Q10.7 19.1 10.1 22.3L9.8 24.9 11.8 24.2Q13.2 21.6 13.6 18.2Z',
+  upperTraps:'M22.2 14.3L23.4 14.8V21.7Q19.4 19.5 15.5 17.9Q19 17.5 22.2 14.3Z',
+  midTraps:'M17 20Q20.3 20.1 23.5 22.1V26.4Q22.1 25.1 20.8 24Q18.7 22.1 17 20Z',
+  rhomboids:'M20.1 21.5L23.5 23.4V28.4L20.4 26.2Q20.8 24.2 20.1 21.5Z',
+  outerRotators:'M15.7 22.3Q17.6 21 19.2 21.8Q19.9 24 20.1 25.5Q17.3 24.2 15.6 24.2Z',
+  lats:'M15.6 24.6Q18.3 26.5 20.4 25.6L23 29.2Q22.2 33 20.4 36.5Q19.6 34.4 17.3 31.5Q16.1 28 15.6 24.6Z',
+  erectors:'M22 28.6L23.4 27.1V39.4L21.6 41Q21.4 38 20.6 36.7Q21.9 33.1 22 28.6Z',
+  triceps:'M10.5 25.1Q12.3 25.6 14.4 23.8Q14.6 26.3 12.7 29L10.5 31.2 9.4 30.4Q9.8 28.1 10.5 25.1Z',
+  anconeus:'M9.3 30.6L10.6 31.4 9.4 33.4 8.4 32.8Z',
+  gluteMed:'M16 38.4Q18.1 37.9 20.1 39.9Q17.3 40.8 15.1 43.3Q14.9 40.8 16 38.4Z',
+  glutes:'M15.6 41.4Q18.9 38.6 23.4 40.9L23.5 46.6Q20.9 48.6 16.5 47.4Q14 45.9 15.6 41.4Z',
+  hams:'M15.2 47.7Q17.2 48.8 19.4 48.4Q19.2 53.7 17.4 58.7Q15.7 54.4 15.2 47.7Z M20.1 48.4L22.6 47.8Q21.1 53.8 18.7 58.8L18.1 58.2Q19.9 52.8 20.1 48.4Z',
+  gastroc:'M15.8 61.5Q16.8 61.7 17.6 61.4Q18 64.7 16.4 67.9Q14.7 67.9 15.2 64.2Z M18 61.6L19.8 61.2Q20.1 64.9 17.8 68.7Q16.9 67.9 17.3 66.5Z',
+  calves:'M15.8 61.3Q17.9 61.8 19.9 61Q20.3 64.3 18.1 68.2L16 73.2 15.3 73Q16.3 69.8 15.5 68.1Q14.2 66.6 15.8 61.3Z'
+};
+// 別のカードに同じ図を表示しても、斜線パターンの参照先が重複しないようにする。
+var guideBodySequence=0;
+function exerciseMuscleFigure(profile,compact){
+  if(!profile)return '';
+  var views=[GUIDE_BODY_FRONT,GUIDE_BODY_BACK];
+  var selected=profile.main.concat(profile.sub);
+  if(!selected.some(function(id){return views.some(function(paths){return Object.prototype.hasOwnProperty.call(paths,id);});}))return '';
+  var sequence=++guideBodySequence;
+  function silhouette(back){
+    var head='<path d="M19.4 7.6Q19.1 2.7 24 2.1Q28.9 2.7 28.6 7.6L28.1 10.6Q27.5 13.5 24 14.6Q20.5 13.5 19.9 10.6Z"/>';
+    var details=back?'M21 13Q24 14 27 13 M24 18V38 M17.5 21Q20.1 21.5 20.6 26 M30.5 21Q27.9 21.5 27.4 26 M15.8 59Q17.7 60.1 19.9 59 M28.1 59Q30.3 60.1 32.2 59':
+      'M21.3 14.9L24 18 26.7 14.9 M24 20V25.5 M17.3 39L22.8 42.2 M30.7 39L25.2 42.2 M16.4 59Q17.9 60.8 19.8 59 M28.2 59Q30.1 60.8 31.6 59 M17 62.8L15.5 72 M31 62.8L32.5 72';
+    return '<g fill="#50606b" stroke="#a1adb3" stroke-width=".5" stroke-linejoin="round"><path d="'+SHINBORI_BODY_OUTLINE+'"/>'+head+'</g><path d="'+details+'" fill="none" stroke="#34424c" stroke-width=".52" stroke-linecap="round"/>';
+  }
+  function drawView(paths,back){
+    var patternId='guide-hatch-'+sequence+(back?'-b':'-f');
+    var pattern='<defs><pattern id="'+patternId+'" patternUnits="userSpaceOnUse" width="2.25" height="2.25"><rect width="2.25" height="2.25" fill="#1c4c60"/><path d="M-.55 .55L.55 -.55 M0 2.25L2.25 0 M1.7 2.8L2.8 1.7" fill="none" stroke="var(--guide-sub,#90d9ef)" stroke-width="1.03"/></pattern></defs>';
+    function pair(id,role,fill,stroke){
+      var shape='<path d="'+paths[id]+'"/>';
+      return '<g data-muscle="'+id+'" data-muscle-role="'+role+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".27" stroke-linejoin="round">'+shape+'<g transform="translate(48) scale(-1 1)">'+shape+'</g></g>';
+    }
+    // 深層や他の筋に含まれる領域は、選択した時だけ重ねる。
+    var neutral=compact?'':Object.keys(paths).filter(function(id){return ['upperChest','rhomboids','hipFlexors','anconeus','gastroc'].indexOf(id)<0;})
+      .map(function(id){return pair(id,'neutral','#657580','#43515c');}).join('');
+    function highlighted(ids,role,fill,edge){
+      return ids.filter(function(id){return Object.prototype.hasOwnProperty.call(paths,id);})
+        .map(function(id){return pair(id,role,fill,edge);}).join('');
+    }
+    var secondary=highlighted(profile.sub,'sub','url(#'+patternId+')','var(--guide-sub,#90d9ef)');
+    var primary=highlighted(profile.main,'main','var(--guide-main,var(--fit-yellow,#cdfd05))','#29333c');
+    return '<div class="guide-body-view"><svg xmlns="http://www.w3.org/2000/svg" viewBox="2 0 44 81" aria-hidden="true" focusable="false">'+pattern+silhouette(back)+neutral+secondary+primary+'</svg><span>'+(back?'背面':'正面')+'</span></div>';
+  }
+  var deep=!compact&&selected.some(function(id){return ['rhomboids','hipFlexors','gluteMed','outerRotators'].indexOf(id)>=0;});
+  return '<figure class="guide-body-map" '+(compact?'aria-hidden="true"':'aria-label="使う筋肉の位置"')+'><div class="guide-body-pair">'+drawView(views[0],false)+drawView(views[1],true)+'</div>'+(deep?'<figcaption>深部の筋肉は体表から見た位置を示します。</figcaption>':'')+'</figure>';
+}
+
+// 開始姿勢と動作中の姿勢。頭・肩・腰、膝・足首、肘・手の順に座標を指定する。
+var EXERCISE_MOTIONS=(function(){
+  var seated=[32,38,34,49,36,73], seatLeg=[58,74,61,94], restArm=[40,65,50,70];
+  var stand=[44,19,43,30,42,58], standLeg=[44,77,43,94];
+  var frontSeat=[50,29,58,40,55,68], frontLeg=[65,74,68,94];
+  var frontStand=[50,19,58,30,55,57], wideLeg=[61,76,64,94];
+  function arms(body,legs,a,b){return [body.concat(legs,a),body.concat(legs,b)];}
+  function legs(body,arms,a,b){return [body.concat(a,arms),body.concat(b,arms)];}
+  function scene(view,apparatus,load,cue,poses){return {front:view==='front',top:view==='top',apparatus:apparatus,load:load,cue:cue,poses:poses};}
+  var benchLeg=[73,68,78,94];
+  var bench=arms([15,61,25,63,52,66],benchLeg,[37,73,37,55],[28,45,29,27]);
+  var incline=arms([23,41,29,50,49,70],benchLeg,[43,61,42,44],[35,33,37,16]);
+  var standingCurl=arms(stand,standLeg,[46,47,49,64],[46,47,55,33]);
+  var overheadArms=[[77,39,77,23],[65,23,65,7]];
+  var reclined=[17,49,22,60,37,78];
+  var squat=[[46,18,43,29,40,57,45,77,45,94,53,38,52,28],
+             [49,39,44,48,29,69,53,73,45,94,55,56,53,47]];
+  return {
+    bench:scene('side','flatBench','grip','ベンチに仰向けになり、胸の前から重りを上へ押します。',bench),
+    incline:scene('side','inclineBench','grip','傾けたベンチに背を預け、胸の上方へ重りを押します。',incline),
+    decline:scene('side','declineBench','grip','頭側を低くしたベンチで、胸の前から重りを押し上げます。',
+      arms([15,67,25,68,52,60],[67,46,78,61],[39,75,38,57],[28,50,30,32])),
+    press:scene('side','seat','grip','胸の高さにあるグリップを前へ押し、ゆっくり戻します。',
+      arms(seated,seatLeg,[28,62,43,51],[52,51,70,50])),
+    inclinePress:scene('side','inclineBench','grip','背もたれに沿って座り、胸の前から斜め上へ押します。',
+      arms([23,41,29,50,49,70],benchLeg,[36,63,44,49],[43,39,57,27])),
+    pull:scene('front','pulley','pulldown','腕を上に伸ばした位置から、肘を脇へ下ろしてグリップを引きます。',
+      arms(frontSeat,frontLeg,[67,25,73,10],[75,55,74,38])),
+    row:scene('side','rowSeat','grip','胸を起こして座り、肘を後ろへ引いてグリップを体に近づけます。',
+      arms([35,34,35,45,34,70],[58,70,70,89],[52,48,69,50],[25,60,42,60])),
+    overhead:scene('front','frontSeat','grip','肩の横から両手を上へ押し、肩の高さに戻します。',
+      arms(frontSeat,frontLeg,overheadArms[0],overheadArms[1])),
+    overheadStand:scene('front','','grip','立った姿勢で、肩の高さから重りを頭上へ押し上げます。',
+      arms([50,27,58,38,55,61],[61,78,64,94],[75,40,76,24],[64,22,63,7])),
+    raise:scene('front','','grip','肘を軽く曲げた形を保ち、腕を体の横へ持ち上げます。',
+      arms(frontStand,wideLeg,[63,47,63,63],[75,31,91,33])),
+    standingCurl:scene('side','','grip','上腕を体側に保ち、肘を曲げて手を肩へ近づけます。',standingCurl),
+    hammerCurl:scene('side','','grip','親指を上に向けたまま、肘を曲げてダンベルを引き上げます。',standingCurl),
+    curl:scene('side','armPad','grip','上腕をパッドに預け、肘を曲げて手を肩へ近づけます。',
+      arms(seated,seatLeg,[47,61,62,71],[47,61,53,45])),
+    pushdown:scene('side','highCable','highCable','肘を体側に保ち、ケーブルのグリップを下へ押します。',
+      arms(stand,standLeg,[48,46,63,44],[48,46,49,62])),
+    squat:scene('side','','shoulderBar','腰と膝を曲げてしゃがみ、足裏で床を押して立ち上がります。',squat),
+    deadlift:scene('side','','weight','床のバーを持ち、膝と股関節を伸ばして立ち上がります。',
+      [[53,47,46,55,25,68,46,75,42,94,48,72,49,88],
+       [44,24,42,35,40,60,43,78,42,94,45,52,47,68]]),
+    bridge:scene('side','thrustBench','hip','背中の上部を支点に、足裏で床を押して腰を持ち上げます。',
+      [[22,55,30,60,48,78,69,70,72,94,39,70,49,77],
+       [21,57,30,60,53,61,73,68,72,94,40,65,51,62]]),
+    legpress:scene('side','sled','footplate','足裏を足台につけ、膝と股関節を伸ばして斜め上へ押します。',
+      legs(reclined,[27,71,35,75],[41,53,61,62],[56,59,78,43])),
+    horizontalLegpress:scene('side','seat','footplateUpright','足裏で足台を前方へ押す動きで、膝と股関節を伸ばします。',
+      legs(seated,restArm,[47,51,60,70],[62,66,85,69])),
+    legextend:scene('side','seat','shinPad','座ったまま膝を伸ばし、すねの前のパッドを持ち上げます。',
+      legs(seated,restArm,[58,73,61,94],[58,73,80,70])),
+    legcurl:scene('side','seat','calfPad','太ももを固定し、膝を曲げてかかとを座面の下へ引きます。',
+      legs(seated,restArm,[58,73,79,71],[58,73,53,94])),
+    prone:scene('side','proneBench','calfPad','うつ伏せで膝を曲げ、かかとをお尻の方へ引き上げます。',
+      legs([15,57,26,58,52,59],[23,69,12,72],[72,62,93,64],[72,62,77,41])),
+    hipAbduct:scene('front','frontSeat','kneePad','座って、膝の外側でパッドを左右に押し開きます。',
+      legs(frontSeat,[64,56,64,68],[61,73,62,94],[76,68,78,89])),
+    hipAdduct:scene('front','frontSeat','innerPad','座って、膝の内側でパッドを押しながら両脚を閉じます。',
+      legs(frontSeat,[64,56,64,68],[76,68,78,89],[61,73,62,94])),
+    frontCurl:scene('front','frontSeat','grip','座って上腕を左右に開いたまま、肘を曲げてグリップを肩に近づけます。',
+      arms(frontSeat,frontLeg,[73,46,85,58],[73,46,76,30])),
+    fly:scene('top','flySeat','grip','上から見た図。両腕を左右に開いた位置から、胸の前で弧を描くように閉じます。',
+      arms([50,65,61,67,55,71],frontLeg,[78,63,92,54],[62,49,53,35])),
+    cableFly:scene('top','flyPulleys','flyWire','上から見た図。開いた腕を胸の前へ寄せ、グリップを近づけます。',
+      arms([50,65,61,67,55,71],frontLeg,[78,63,92,54],[62,49,53,35])),
+    bentRow:scene('side','flatRowBench','rowBell','片手と同じ側の膝をベンチで支え、反対の手に持ったダンベルを腰の方へ引きます。',
+      arms([61,46,53,52,26,59],[29,76,25,94],[54,69,55,85],[38,49,40,66])),
+    machineCrunch:scene('side','seat','body','座って腹部を縮め、胸を骨盤に近づけるように上体を丸めます。',
+      [[35,35,35,46,36,73,58,74,61,94,48,55,42,40],
+       [56,53,46,52,36,73,58,74,61,94,57,64,59,56]]),
+    crunch:scene('side','longBench','body','仰向けで膝を曲げ、腹部を縮めて頭と肩をベンチから浮かせます。',
+      [[16,65,26,66,51,68,65,50,80,66,34,55,23,59],
+       [27,48,31,55,51,68,65,50,80,66,44,49,32,46]]),
+    calf:scene('side','','calf','立った姿勢で、つま先側を支点にかかとを上げ下げします。',
+      [[45,24,45,35,43,60,44,77,44,93,51,49,52,63],
+       [46,18,46,29,44,54,45,71,45,87,52,43,53,57]]),
+    kneelCrunch:scene('side','highCable','highCable','膝立ちでグリップを頭のそばに保ち、上体を丸めます。',
+      [[40,39,36,49,35,74,44,91,23,92,49,54,43,41],
+       [61,67,51,66,35,74,44,91,23,92,57,78,62,68]])
+  };
+})();
+var EXERCISE_APPARATUS={
+  seat:'M23 45l5 32h31m-21 0v18m-8 0h18',
+  frontSeat:'M41 39v32h18V39m-21 36h24m-12 0v20m-10 0h20',
+  flatBench:'M9 71h47m-40 0v24m35-24v24',
+  inclineBench:'M16 42l25 33h20m-32-18v38m27-20v20',
+  declineBench:'M9 75l51-14 13-11m-54 23v22m37-33v33m13-43l10 10',
+  thrustBench:'M11 65h23m-19 0v30m15-30v30',
+  proneBench:'M9 65l38-1 26 4m-57-4v31m52-27v27',
+  longBench:'M8 72h81m-72 0v23m62-23v23',
+  flatRowBench:'M9 72h65m-59 0v23m52-23v23',
+  flySeat:'M35 76q15 5 30 0',
+  flyPulleys:'M6 65v10h6m82-10v10h-6',
+  rowSeat:'M24 75h23m-13 0v20m29-8 12-9',
+  pulley:'M13 95V4h37m-14 70h28m-14 0v21m-16-26h32',
+  highCable:'M88 95V8H77m0 0v4m-3 83h21',
+  armPad:'M23 46l4 31h32m-23 0v18m5-37 14 10m-5-4v28',
+  sled:'M11 54l21 29h13m-11 0v12m11 0 45-45'
+};
+function exerciseMotionParts(spec,p){
+  if(spec.cycle)return cardioMotionParts(spec,p);
+  var hx=p[0],hy=p[1],sx=p[2],sy=p[3],bx=p[4],by=p[5],kx=p[6],ky=p[7],ax=p[8],ay=p[9],ex=p[10],ey=p[11],wx=p[12],wy=p[13];
+  function pt(x,y){return x.toFixed(2)+' '+y.toFixed(2);}
+  function circle(x,y,r){return 'M'+pt(x-r,y)+'a'+r+' '+r+' 0 1 1 '+(2*r)+' 0a'+r+' '+r+' 0 1 1 '+(-2*r)+' 0';}
+  var parts=spec.gearPaths?spec.gearPaths(p):[];
+  function add(style,path){parts.push([style,path]);}
+  function limb(x,y,mx,my,tipX,tipY){return 'M'+pt(x,y)+'L'+pt(mx,my)+' '+pt(tipX,tipY);}
+  var gear=spec.load;
+  if(spec.rearLeg)add('far-limb',limb(bx,by,p[14],p[15],p[16],p[17])+'l-6 2');
+  if(spec.top){
+    if(gear==='flyWire')add('wire','M6 69L'+pt(100-wx,wy)+'M94 69L'+pt(wx,wy));
+    add('shirt','M36 66Q40 60 50 60Q60 60 64 66L60 72Q50 77 40 72Z');
+    arm(true);arm(false);
+    add('head',circle(50,65,6));return parts;
+  }
+  if(gear==='rowBell'){
+    add('far-limb','M'+pt(sx,sy)+'L59 58 65 70M'+pt(bx,by)+'L36 68 17 68');
+  }
+  if(gear==='pulldown')add('wire','M50 5V'+(wy-2).toFixed(2)+'M'+pt(100-wx,wy)+'Q50 '+(wy-4).toFixed(2)+' '+pt(wx,wy));
+  if(gear==='highCable')add('wire','M77 11L'+pt(wx,wy));
+  if(gear==='footplate'||gear==='footplateUpright'){
+    var dx=gear==='footplate'?8:2;
+    add('metal','M'+pt(ax+3-dx,ay-9)+'l'+(2*dx)+' 15');
+  }
+  function leg(mirror){
+    function x(v){return mirror?100-v:v;}
+    add('leg',limb(x(bx),by,x(kx),ky,x(ax),ay));
+    var foot=Math.atan2(ay-ky,ax-kx)-Math.PI/2;
+    if(gear==='calf')add('shoe','M'+pt(ax,ay)+'L52 94');
+    else add('shoe','M'+pt(x(ax),ay)+'l'+pt((mirror?-1:1)*5*Math.cos(foot),5*Math.sin(foot)));
+    if(gear==='kneePad'||gear==='innerPad')add('pad',circle(x(kx+(gear==='kneePad'?3:-3)),ky,3.3));
+  }
+  if(!spec.upperOnly){
+    if(spec.front)leg(true);
+    leg(false);
+  }
+  var tx=spec.front?50:sx,hipX=spec.front?50:bx;
+  var width=spec.front?9:5.8,dx=hipX-tx,dy=by-sy,len=Math.hypot(dx,dy)||1,nx=dy/len,ny=-dx/len;
+  add('neck','M'+pt(hx,hy)+'L'+pt(tx,sy+1));
+  add('shirt','M'+pt(tx-width*nx,sy-width*ny)+'L'+pt(tx+width*nx,sy+width*ny)+' '+pt(hipX+width*.68*nx,by+width*.68*ny)+' '+pt(hipX-width*.68*nx,by-width*.68*ny)+'Z');
+  add('head',circle(hx,hy,5.7));
+  function arm(mirror){
+    function x(v){return mirror?100-v:v;}
+    add('sleeve','M'+pt(x(sx),sy)+'L'+pt(x(sx+(ex-sx)*.36),sy+(ey-sy)*.36));
+    add('arm',limb(x(sx+(ex-sx)*.32),sy+(ey-sy)*.32,x(ex),ey,x(wx),wy));
+    add('hand',circle(x(wx),wy,2));
+  }
+  if(spec.front)arm(true);
+  arm(false);
+  if(gear==='grip'||gear==='weight'||gear==='rowBell'){
+    var r=gear==='weight'?6:2.8;
+    add('grip',circle(wx,wy,r));if(spec.front)add('grip',circle(100-wx,wy,r));
+  }
+  if(gear==='shoulderBar')add('grip',circle(sx-2,sy+1,4.5));
+  if(gear==='hip')add('grip',circle(bx,by-3,4));
+  if(gear==='shinPad'||gear==='calfPad'){
+    var calfSide=gear==='shinPad'?1:-1,shinLen=Math.hypot(ax-kx,ay-ky)||1;
+    add('pad',circle(ax+(kx-ax)*.18+3*calfSide*(ay-ky)/shinLen,ay+(ky-ay)*.18-3*calfSide*(ax-kx)/shinLen,3.5));
+  }
+  return parts;
+}
+function exerciseMotionSvg(spec,pose){
+  var machine=EXERCISE_APPARATUS[spec.apparatus]||'';
+  var parts=exerciseMotionParts(spec,pose).map(function(part){
+    return '<path class="em-'+part[0]+'" d="'+part[1]+'"/>';
+  }).join('');
+  return '<svg viewBox="0 0 100 102" aria-hidden="true" focusable="false"><path class="em-floor" d="M5 96H95"/>'
+    +'<path class="em-machine" d="'+machine+'"/><g class="em-person">'+parts+'</g></svg>';
+}
+function exerciseMotionFigure(motion){
+  if(!Object.prototype.hasOwnProperty.call(EXERCISE_MOTIONS,motion))return '';
+  var spec=EXERCISE_MOTIONS[motion];
+  return '<section class="em-guide" data-motion="'+motion+'"><div class="em-intro"><strong>動きの見本</strong><button type="button" class="em-play" onclick="toggleExerciseMotion(this)">動きを再生</button></div>'
+    +'<div class="em-pair"><figure>'+exerciseMotionSvg(spec,spec.poses[0])+'<figcaption>開始姿勢</figcaption></figure><span class="em-arrow" aria-hidden="true">→</span>'
+    +'<figure>'+exerciseMotionSvg(spec,spec.poses[1])+'<figcaption>動作姿勢</figcaption></figure></div><p>'+spec.cue+'</p></section>';
+}
+// 手足を支点のまわりで補間し、カールの途中でも前腕や下腿の長さを保つ。
+function exerciseMotionPose(spec,progress){
+  var a=spec.poses[0],b=spec.poses[1];
+  var p=a.map(function(value,i){return value+(b[i]-value)*progress;});
+  function pivot(joint,end){
+    var dx=a[end]-a[joint],dy=a[end+1]-a[joint+1],dx2=b[end]-b[joint],dy2=b[end+1]-b[joint+1];
+    var angle=Math.atan2(dy,dx),delta=Math.atan2(dy2,dx2)-angle;
+    var radius=Math.hypot(dx,dy)+(Math.hypot(dx2,dy2)-Math.hypot(dx,dy))*progress;
+    angle+=Math.atan2(Math.sin(delta),Math.cos(delta))*progress;
+    p[end]=p[joint]+radius*Math.cos(angle);
+    p[end+1]=p[joint+1]+radius*Math.sin(angle);
+  }
+  if(a[6]===b[6]&&a[7]===b[7])pivot(6,8);
+  if(a[2]===b[2]&&a[3]===b[3]){pivot(2,10);pivot(10,12);}
+  if(spec.swingLegs){pivot(4,6);pivot(6,8);}
+  if(spec.hipHinge){pivot(4,2);pivot(2,0);pivot(2,10);pivot(10,12);}
+  return p;
+}
+var runningExerciseMotion=null;
+function stopExerciseMotion(){
+  var r=runningExerciseMotion;
+  if(!r)return;
+  cancelAnimationFrame(r.frame);
+  runningExerciseMotion=null;
+  r.paths.forEach(function(path,i){path.setAttribute('d',r.start[i][1]);});
+  r.button.textContent='動きを再生';
+  r.caption.textContent='開始姿勢';
+}
+function toggleExerciseMotion(button){
+  var same=runningExerciseMotion&&runningExerciseMotion.button===button;
+  stopExerciseMotion();
+  if(same)return;
+  var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');
+  if(reduced&&reduced.matches)return;
+  var guide=button.closest('.em-guide'),spec=EXERCISE_MOTIONS[guide.dataset.motion];
+  var paths=guide.querySelector('figure .em-person').querySelectorAll('path');
+  var r={button:button,paths:paths,start:exerciseMotionParts(spec,spec.poses[0]),caption:guide.querySelector('figcaption'),frame:0};
+  runningExerciseMotion=r;
+  button.textContent='停止';r.caption.textContent='再生中';
+  var first=null,last=-Infinity;
+  function tick(time){
+    if(runningExerciseMotion!==r)return;
+    if(first===null)first=time;
+    var elapsed=time-first;
+    if(elapsed>=4000||document.hidden||!guide.getClientRects().length||(reduced&&reduced.matches)){stopExerciseMotion();return;}
+    if(time-last>=30){
+      var fraction=(1-Math.cos(elapsed*Math.PI/2000))/2;
+      var pose=spec.cycle?(elapsed%2000)/2000:exerciseMotionPose(spec,fraction);
+      var next=exerciseMotionParts(spec,pose);
+      paths.forEach(function(path,i){if(path.getAttribute('d')!==next[i][1])path.setAttribute('d',next[i][1]);});
+      last=time;
+    }
+    r.frame=requestAnimationFrame(tick);
+  }
+  r.frame=requestAnimationFrame(tick);
+}
+
+// 胸・背中・腕の追加見本。支持するバーと手が動くグリップを別々に描く。
+(function(){
+  var equipment={
+    parallelBars:'M25 59h38m-33 0v36m28-36v36M31 54h29',
+    dipBench:'M5 55h23m-19 1v39m14-39v39',
+    chinBar:'M17 95V18h66v77',
+    pressCable:'M10 95V9h7v86m-11 0h16m-8-72h3m-3 15h3m-3 24h3',
+    rearPad:'M42 54q8-3 16 0',
+    ropeTop:'M41 11h18'
+  };
+  Object.assign(EXERCISE_APPARATUS,equipment);
+  function xy(x,y){return x.toFixed(2)+' '+y.toFixed(2);}
+  function cableAt(height){
+    return function(p){return [['wire','M17 '+height+'L'+xy(p[12],p[13])]];};
+  }
+  function forwardPress(key,height,endArm,cue){
+    var stance=[46,23,44,34,40,59,47,78,47,94];
+    EXERCISE_MOTIONS[key]={
+      apparatus:'pressCable',load:'grip',cue:cue,gearPaths:cableAt(height),
+      poses:[stance.concat([32,45,49,39]),stance.concat(endArm)]
+    };
+  }
+  forwardPress('cablePress',38,[60,36,76,35],'滑車を胸の高さにした例。肘を曲げた位置からグリップを前へ押し出します。');
+  var chinPoses=[
+    [50,35,58,46,54,69,57,81,62,90,63,32,69,18],
+    [50,11,58,22,54,45,57,57,62,66,74,36,69,18]
+  ];
+  var dipPoses=[
+    [52,17,48,28,40,51,43,68,29,76,44,43,44,58],
+    [58,32,52,43,40,65,43,82,29,90,32,46,44,58]
+  ];
+  var upperDip=[
+    [46,17,44,28,43,52,48,68,37,78,44,43,44,58],
+    [47,32,45,43,43,67,48,83,37,93,29,48,44,58]
+  ];
+  var pullBody=[52,27,47,38,39,62,47,77,44,94];
+  var pushBody=[36,29,35,40,36,67,58,69,59,94];
+  var topBody=[50,65,61,67,55,71,65,74,66,95];
+  Object.assign(EXERCISE_MOTIONS,{
+    dip:{apparatus:'parallelBars',cue:'バーを握り、胸をやや前へ傾けます。肘を曲げて体を下ろし、バーを押して体を上げます。',poses:dipPoses},
+    assistDip:{apparatus:'parallelBars',upperOnly:true,cue:'補助を使うディップスの上半身です。上体を起こし、バーに手を固定したまま体を上下させます。',poses:upperDip},
+    benchDip:{apparatus:'dipBench',cue:'後ろのベンチに手を置きます。足とかかとの位置を保ち、肘を曲げ伸ばしして体を上下させます。',
+      poses:[[40,17,36,27,33,52,54,68,69,94,30,40,25,54],[43,32,38,42,32,65,58,70,69,94,21,41,25,54]]},
+    pushSeat:{apparatus:'seat',load:'grip',cue:'座ったまま、体側のグリップを肘の曲げ伸ばしで下へ押します。',
+      poses:[pushBody.concat([28,56,44,55]),pushBody.concat([36,57,40,73])]},
+    rearFly:{top:true,apparatus:'rearPad',cue:'上から見た図。胸をパッドに向け、体の前にある腕を左右へ開きます。',
+      poses:[topBody.concat([62,49,53,35]),topBody.concat([78,63,92,54])]},
+    hang:{front:true,apparatus:'chinBar',cue:'バーを握った手の位置を保ち、肘を下に引いて体を持ち上げます。',poses:chinPoses},
+    assistHang:{front:true,apparatus:'chinBar',upperOnly:true,cue:'補助を使う懸垂の上半身です。手の位置を固定し、肘を下に引いて体を持ち上げます。',poses:chinPoses},
+    pullStraight:{apparatus:'highCable',load:'highCable',cue:'上体を少し前に傾け、肘の角度をほぼ保って、高い滑車からグリップを太ももの方へ引き下ろします。',
+      poses:[pullBody.concat([62,29,76,23]),pullBody.concat([47,55,43,71])]},
+    facepull:{top:true,apparatus:'ropeTop',cue:'上から見た図。ロープを顔に向けて引きながら、左右の手を耳の横へ開きます。',
+      gearPaths:function(p){
+        var y=p[13]-8;
+        return [['wire','M50 11V'+y.toFixed(2)+'M'+xy(p[12],p[13])+'L'+xy(50,y)+' '+xy(100-p[12],p[13])]];
+      },poses:[topBody.concat([60,49,54,34]),topBody.concat([78,63,65,60])]}
+  });
+})();
+
+// 横から見た支持点。後ろ足は台、脚上げは頭上のバー、背部伸展は太もものパッドで支える。
+EXERCISE_APPARATUS.splitSquatBench='M6 71h20m-17 0v24m14-24v24';
+EXERCISE_APPARATUS.hangBar='M20 95V5h43m-49 90h14';
+EXERCISE_APPARATUS.hipHingeBench='M7 95h47m-36 0 24-27m-17 27 17-28m-8 6 10-10m-29 22 6 5m-7 1 6 4';
+
+EXERCISE_MOTIONS.lunge={
+  apparatus:'splitSquatBench',rearLeg:true,load:'body',
+  cue:'後ろ足の甲を台に載せます。前脚の股関節と膝を曲げて腰を下ろし、前足で床を押して戻ります。',
+  // 末尾の4数値は後脚の膝と足首。前後の足先はどちらの姿勢でも固定する。
+  poses:[
+    [62,16,58,27,51,52,70,70,72,94,68,38,69,27,41,76,18,68],
+    [65,37,60,47,49,70,75,70,72,94,69,59,70,48,31,88,18,68]
+  ]
+};
+EXERCISE_MOTIONS.backExt={
+  apparatus:'hipHingeBench',hipHinge:true,load:'body',
+  cue:'太ももをパッドに預け、股関節から上体を倒します。背すじを保ち、上体と脚が一直線になる位置まで戻ります。',
+  poses:[
+    [70,29,62,38,42,60,28,75,13,90,67,52,58,44],
+    [79,70,69,66,42,60,28,75,13,90,60,79,66,69]
+  ]
+};
+EXERCISE_MOTIONS.legraise={
+  apparatus:'hangBar',swingLegs:true,load:'body',
+  cue:'両手でバーにぶら下がり、反動を抑えて脚を前に上げ、ゆっくり下ろします。',
+  poses:[
+    [36,21,39,31,38,54,40,75,43,95,49,19,44,6],
+    [36,21,39,31,38,54,59,53,79,55,49,19,44,6]
+  ]
+};
+
+// 既存の再生・停止と2枚の姿勢図を使い、有酸素種目では左右を半周期ずらす。
+(function(){
+  function add(key,apparatus,cue){
+    EXERCISE_MOTIONS[key]={cycle:true,apparatus:apparatus,cue:cue,poses:[0,key==='recumbent' ? 0.5 : 0.25]};
+  }
+  add('walk','walkDeck','前へ出す脚と反対の腕を前へ振り、左右交互に歩きます。');
+  add('bike','uprightBike','サドルに座ってハンドルを持ち、左右の脚でペダルを交互に踏み回します。');
+  add('recumbent','reclinedBike','背もたれに背を預けて座り、体の前にあるペダルを左右交互に回します。');
+  add('cross','elliptical','左右の足台を交互に前後へ滑らせます。図は可動ハンドルを握り、腕も一緒に動かす例です。');
+  EXERCISE_APPARATUS.walkDeck='M10 95h80';
+  EXERCISE_APPARATUS.uprightBike='M24 93h57m-49-1 9-33m-10 0h17m-7 13 25 10 5-32 2-8m-10 3 12-6m-9 43 11 10M55 82a10 10 0 1 0 20 0a10 10 0 1 0-20 0';
+  EXERCISE_APPARATUS.reclinedBike='M9 94h81m-77-49 10 24q1 3 5 3h13m-16 0-3 21m15-21 34 9m-5-11 4 24m-10-25a10 10 0 1 0 20 0a10 10 0 1 0-20 0M28 65h10';
+  EXERCISE_APPARATUS.elliptical='M8 94h83m-76-4 57-1 7-11m-11 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0m10-4-8-40m-3 0h9';
+})();
+function cardioMotionParts(spec,phase){
+  var t=phase*2*Math.PI,c=Math.cos(t),s=Math.sin(t);
+  var walk=spec.apparatus==='walkDeck',cross=spec.apparatus==='elliptical',reclined=spec.apparatus==='reclinedBike';
+  var cycle=!walk&&!cross;
+  var bob=walk?-1.4*s*s:0;
+  var hip=walk?[49,55+bob]:cross?[48,54]:reclined?[29,68]:[39,56];
+  var shoulder=walk?[50,29+bob]:cross?[49,30]:reclined?[18,46]:[49,36];
+  var head=walk?[52,19+bob]:cross?[51,20]:reclined?[17,35]:[52,25];
+  var axle=reclined?[67,67]:[48,77];
+  var parts=[];
+  function point(p){return p[0].toFixed(2)+' '+p[1].toFixed(2);}
+  function line(){
+    var points=Array.prototype.slice.call(arguments);
+    return 'M'+points.map(point).join('L');
+  }
+  function circle(p,r){
+    return 'M'+point([p[0]-r,p[1]])+'a'+r+' '+r+' 0 1 1 '+(2*r)+' 0a'+r+' '+r+' 0 1 1 '+(-2*r)+' 0';
+  }
+  function add(style,d){parts.push([style,d]);}
+  // 二つの円の交点で膝・肘を求め、ペダルを回す間も手足の長さを保つ。
+  function bend(from,to,upper,lower,side){
+    var dx=to[0]-from[0],dy=to[1]-from[1],dist=Math.hypot(dx,dy);
+    var along=(upper*upper-lower*lower+dist*dist)/(2*dist);
+    var offset=side*Math.sqrt(Math.max(0,upper*upper-along*along));
+    return [from[0]+(along*dx+offset*dy)/dist,from[1]+(along*dy-offset*dx)/dist];
+  }
+  function limb(far){
+    var cosine=far?-c:c,sine=far?-s:s;
+    var ankle,heel,toe,pedal,wrist,elbow,leverEnd;
+    if(walk){
+      ankle=[hip[0]+13*cosine,90-4*Math.max(0,-cosine)-7*Math.max(0,-sine)];
+      heel=[ankle[0]-2,ankle[1]+2+1.6*cosine];
+      toe=[ankle[0]+5.3,ankle[1]+2-3.3*cosine];
+      var swing=-.6*cosine;
+      elbow=[shoulder[0]+13*Math.sin(swing),shoulder[1]+13*Math.cos(swing)];
+      wrist=[elbow[0]+12*Math.sin(swing+.72),elbow[1]+12*Math.cos(swing+.72)];
+    }else{
+      pedal=cycle?[axle[0]+8.4*cosine,axle[1]+8.4*sine]:[48+11*cosine,83+3.3*sine];
+      ankle=[pedal[0]-3.5,pedal[1]-3.2];
+      heel=[ankle[0]-2,pedal[1]-1.8];toe=[pedal[0]+3.7,pedal[1]-1.8];
+      if(cross){
+        var turn=-.37*cosine;
+        wrist=[64+23*Math.sin(turn),56-23*Math.cos(turn)];
+        leverEnd=[64-20*Math.sin(turn),56+20*Math.cos(turn)];
+      }else{
+        wrist=reclined?[34,63]:[71,41.5];
+      }
+      elbow=bend(shoulder,wrist,reclined?14:15,14,-1);
+    }
+    var knee=bend(hip,ankle,reclined?23:walk?20:19,reclined?23:walk?20:18.5,1);
+    return {knee:knee,ankle:ankle,heel:heel,toe:toe,pedal:pedal,elbow:elbow,wrist:wrist,leverEnd:leverEnd};
+  }
+  var far=limb(true),near=limb(false);
+  function apparatus(p){
+    if(cycle)add('cardio-link',line(axle,p.pedal));
+    if(cross)add('cardio-link',line(p.wrist,[64,56],p.leverEnd,p.pedal));
+    if(p.pedal)add('cardio-pedal',line([p.pedal[0]-(cross?9:4),p.pedal[1]+1],[p.pedal[0]+(cross?8:3),p.pedal[1]+1]));
+  }
+  function leg(p,farSide){
+    add(farSide?'cardio-far-leg':'leg',line(hip,p.knee,p.ankle));
+    add(farSide?'cardio-far-shoe':'shoe',line(p.heel,p.toe));
+  }
+  function arm(p,farSide){
+    add(farSide?'cardio-far-arm':'arm',line(shoulder,p.elbow,p.wrist));
+    if(!farSide){
+      add('sleeve',line(shoulder,[shoulder[0]+(p.elbow[0]-shoulder[0])*.32,shoulder[1]+(p.elbow[1]-shoulder[1])*.32]));
+      add('hand',circle(p.wrist,2));
+    }
+  }
+  apparatus(far);leg(far,true);arm(far,true);apparatus(near);leg(near,false);
+  var dx=hip[0]-shoulder[0],dy=hip[1]-shoulder[1],len=Math.hypot(dx,dy),nx=dy/len,ny=-dx/len;
+  function edge(p,width){return [p[0]+nx*width,p[1]+ny*width];}
+  add('neck',line(head,shoulder));
+  add('shirt',line(edge(shoulder,-4.9),edge(shoulder,4.9),edge(hip,3.7),edge(hip,-3.7))+'Z');
+  add('head',circle(head,5.7));
+  arm(near,false);
+  return parts;
+}
+
+function displayedMuscleProfile(part,name,pref){
+  var profile=exerciseMuscleProfile(part,name);
+  if(profile)return profile;
+  var reference=pref.guide_source;
+  if(typeof reference!=='string'||!reference)return null;
+  profile=EXERCISE_MUSCLE_PROFILES.get(reference);
+  if(!profile)return null;
+  var sep=reference.indexOf('|'),sourcePart=reference.slice(0,sep),sourceName=reference.slice(sep+1);
+  return Object.assign({},profile,{reference:defaultExerciseLabel(sourcePart,sourceName)});
+}
+function muscleNames(ids){
+  return ids.map(function(id){return MUSCLE_NAMES[id];}).join('・');
+}
+function muscleLines(profile){
+  return '<dl class="muscle-lines"><div><dt>メイン</dt><dd>'+esc(muscleNames(profile.main))+'</dd></div>'
+    +'<div class="support"><dt>サブ</dt><dd>'+esc(muscleNames(profile.sub)||'特記なし')+'</dd></div></dl>';
+}
+function exerciseGuideHtml(part,name){
+  var profile=displayedMuscleProfile(part,name,getPref(part,name));
+  if(!profile)return '<section class="exercise-guide"><h3>使う筋肉</h3><p class="guide-note">動作が未指定です。種目一覧の「編集」で、筋肉図の参考にする種目を選べます。</p></section>';
+  return '<section class="exercise-guide"><h3>使う筋肉</h3>'
+    +(profile.reference?'<p class="guide-reference">参考種目　'+esc(profile.reference)+'</p>':'')
+    +'<div class="guide-anatomy">'+exerciseMuscleFigure(profile)+muscleLines(profile)+'</div>'
+    +(profile.note?'<p class="guide-note">'+esc(profile.note)+'</p>':'')
+    +exerciseMotionFigure(profile.motion)+'</section>';
+}
+function prepareGuideReference(part,name,pref){
+  var field=document.getElementById('ed-guide-field'),select=document.getElementById('ed-guide-source');
+  field.hidden=!!exerciseMuscleProfile(part,name);
+  if(field.hidden)return;
+  // 多用途マシンでは、登録してある部位以外の動きも選べる。
+  var parts=[part].concat(PARTS.filter(function(p){return p!==part;}));
+  select.innerHTML='<option value="">未指定</option>'+parts.map(function(p){
+    var catalog=(MD.master[p]||[]).map(function(ex){return parentName(p,ex.name);})
+      .concat(GENERAL_MACHINES[p]||[],Array.from(SHINBORI_MENU[p].keys()));
+    var names=Array.from(new Set(catalog)).filter(function(n){return EXERCISE_MUSCLE_PROFILES.has(prefKey(p,n));});
+    var opts=names.sort(function(a,b){return a.localeCompare(b,'ja');}).map(function(n){
+      return '<option value="'+esc(prefKey(p,n))+'">'+esc(defaultExerciseLabel(p,n))+'</option>';
+    }).join('');
+    return '<optgroup label="'+esc(p==='足'?'脚':p)+'">'+opts+'</optgroup>';
+  }).join('');
+  select.value=EXERCISE_MUSCLE_PROFILES.has(pref.guide_source)?pref.guide_source:'';
+}
 function exerciseMenuHeading(part,ex,facilities,hidden){
   var name=ex.name,label=shinboriPlateLabel(part,name);
   var group=gymMenu()==='shinbori'?SHINBORI_MENU[part].get(name):'';
@@ -3598,11 +4318,13 @@ function addExCard(list,ex,part,isDone,sessions){
   var displayFacility=facilities.filter(function(name){return ex.name.indexOf(name)<0;}).join('・');
   var cnt=ex.recent_90d_count||0;
   var vars=(ex.vars||getVariants(part,ex.name)).filter(function(v){return v!=='標準';}).slice(0,4).join(' / ');
-  var hidden=getPref(part,ex.name).hidden;
-  card.innerHTML='<div>'+exerciseMenuHeading(part,ex,facilities,hidden)
+  var pref=getPref(part,ex.name),profile=displayedMuscleProfile(part,ex.name,pref);
+  var muscleCopy=(profile?muscleLines(profile):'<div class="ex-sub">筋肉図　動作未指定</div>')
     +(displayFacility?'<div class="ex-sub">設備　'+esc(displayFacility)+'</div>':'')
     +(placard?'<div class="ex-sub">実機の表記　'+esc(placard)+'</div>':'')
-    +(vars&&!machineCardio?'<div class="ex-sub">'+esc(vars)+' あり</div>':'')
+    +(vars&&!machineCardio?'<div class="ex-sub">'+esc(vars)+' あり</div>':'');
+  card.innerHTML='<div>'+exerciseMenuHeading(part,ex,facilities,pref.hidden)
+    +(profile?'<div class="card-muscle-guide"><div class="card-muscle-copy">'+muscleCopy+'</div>'+exerciseMuscleFigure(profile,true)+'</div>':muscleCopy)
     +'<div class="ex-m">'
     +'<div class="ex-chip"><div class="ex-k">'+(isDone?'状態':'前回')+'</div><div class="ex-v">'+(isDone?'本日実施済み':esc(last))+'</div></div>'
     +'<div class="ex-chip"><div class="ex-k">'+(part==='有酸素'?'記録':'PR')+'</div><div class="ex-v ex-pr">'+(part==='有酸素'?(machineCardio?'時間/負荷':'時間/心拍'):' '+(pr>0?fmt(pr)+'kg':'-'))+'</div></div>'
@@ -3610,7 +4332,7 @@ function addExCard(list,ex,part,isDone,sessions){
     +(machineCardio?'':'<div class="ex-chip"><div class="ex-k">休憩目安</div><div class="ex-v">'+secLbl(intSec)+'</div></div>')
     +'</div></div><div class="ex-arr">›</div><button class="ex-edit" onclick="event.stopPropagation();openEdit(\''+escJS(part)+'\',\''+escJS(ex.name)+'\')">編集</button>';
   var kind=card.querySelector('.equipment-kind'),label=card.querySelector('.ex-n');
-  card.setAttribute('data-search',exerciseSearchText([ex.name,label&&label.textContent,defaultExerciseLabel(part,ex.name),kind&&kind.textContent,placard].concat(ex.aliases||[],facilities).join(' ')));
+  card.setAttribute('data-search',exerciseSearchText([ex.name,label&&label.textContent,defaultExerciseLabel(part,ex.name),kind&&kind.textContent,placard,profile&&muscleNames(profile.main.concat(profile.sub))].concat(ex.aliases||[],facilities).join(' ')));
   var holdTimer=null,held=false;
   function cancelHold(){clearTimeout(holdTimer);holdTimer=null;}
   card.onclick=function(){if(!held)previewEx(part,ex.name);held=false;};
@@ -4006,7 +4728,10 @@ function previewEx(part,name){
   if(isShinboriCardioMachine(part,name)){showMachineCardioForm(name,'menu');return;}
   S.pvPart=part;S.pvName=name;S.walkStartDraft=null;
   renderPrevRecord(part,name);
+  var guide=document.getElementById('pv-guide');
+  guide.innerHTML=exerciseGuideHtml(part,name);
   show('sprev');
+  guide.parentNode.scrollTop=0;
 }
 function renderPrevRecord(part,name){
   var pn=parentName(part,name);
@@ -4097,7 +4822,8 @@ function showMachineCardioForm(name,from,session,ex){
     var value=c[key]!=null?c[key]:(key==='level'&&values.level!=null?values.level:'');
     return '<div class="field"><label for="mc-'+key+'">'+label+(required?'（必須）':'')+'</label><input id="mc-'+key+'" type="number" min="0" step="any" inputmode="decimal" value="'+esc(value)+'"></div>';
   }
-  body.innerHTML=(previous?'<div class="field-note">前回 '+esc(previous.date)+'　'+esc(formatMachineCardio(previous.ex))+'</div>':'')
+  body.innerHTML=(!ex?'<details class="cardio-guide"><summary>使う筋肉と動作を見る</summary>'+exerciseGuideHtml('有酸素',name)+'</details>':'')
+    +(previous?'<div class="field-note">前回 '+esc(previous.date)+'　'+esc(formatMachineCardio(previous.ex))+'</div>':'')
     +'<div class="edit-grid">'+input('duration','時間（分）',true)+input('level','負荷レベル')+input('distance','距離（km）')
     +(name.indexOf('バイク')>=0?input('rpm','回転数（rpm）'):'')+input('heartRate','心拍数（拍/分）')+'</div>'
     +'<div id="mc-setup"></div><div class="modal-actions"><button type="button" class="wide-btn dk" onclick="closeRec()">キャンセル</button><button type="button" class="wide-btn" onclick="saveMachineCardioRecord()">保存</button></div>'
@@ -4467,6 +5193,7 @@ function saveWalkDefaults(){
   alert('ウォーキング初期値を保存しました');showSet2();
 }
 function closeRec(){
+  if(S.recType==='machine_cardio')stopExerciseMotion();
   var wasInterval=S.recRef&&S.recRef.from==='interval';
   document.getElementById('rec-md').classList.remove('on');S.recType=null;S.recRef=null;restoreWalkEditContext();
   if(activeScreenId()==='si'||wasInterval)ensureIntervalCompletionState('closeRec');
@@ -6147,6 +6874,7 @@ function openEdit(part,name){
   S.editPart=part;S.editName=name;
   var p=getPref(part,name),pv=getPrevAny(part,name);
   S.editHidden=!!p.hidden;S.editPinned=!!p.pinned;
+  prepareGuideReference(part,name,p);
   document.getElementById('ed-title').textContent='種目編集 / '+dispName(part,name);
   S.editDisplayInitial=dispName(part,name,p);
   document.getElementById('ed-name').value=S.editDisplayInitial;
@@ -6189,6 +6917,10 @@ function saveEdit(){
     interval:roundInterval(intOr(document.getElementById('ed-i').value,90)),/*設定値は30秒単位*/
     order:intOr(document.getElementById('ed-o').value,0),
     hidden:S.editHidden,pinned:S.editPinned};
+  if(!document.getElementById('ed-guide-field').hidden){
+    var ref=document.getElementById('ed-guide-source').value;
+    if((!ref||EXERCISE_MUSCLE_PROFILES.has(ref))&&ref!==(getPref(part,name).guide_source||''))p.guide_source=ref;
+  }
   var register=mayRegisterWeightLevels(part,name);
   if(register){
     var raw=String(document.getElementById('ed-weight-levels').value||'').trim();
