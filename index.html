@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-wONEY+ToBxM9PqEx7ZoemYib2h/y2uvlKVU7U//tMBE='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-mKEJ4QO/GNGPd0RHWVcoOUyDDMd5ASIRWpZdDChn/AM='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1255,6 +1255,24 @@ html[data-gym=shinbori] #sex .ex-edit{min-width:44px;min-height:34px;bottom:9px;
 html[data-gym=shinbori] #sex .ex-arr,html[data-gym=shinbori] #sex .ex-card.done:after{display:none;}
 .exercise-heading{display:grid;grid-template-columns:70px minmax(0,1fr);grid-template-areas:"art name" "art kind";column-gap:10px;row-gap:4px;align-items:center;}
 .exercise-art{grid-area:art;display:grid;place-items:center;width:70px;height:56px;background:#171f25;border:1px solid #49525a;border-radius:7px;overflow:hidden;}
+.machine-photo-button{width:78px;min-height:64px;padding:0;overflow:hidden;border:1px solid var(--line2);border-radius:6px;background:var(--bg3);color:var(--text);cursor:zoom-in;font:inherit}
+.machine-photo-tile{display:grid;place-items:center;height:58px;background:#f3f4f1;color:#454940;font-size:11px}
+.machine-photo-tile>*{grid-area:1/1}
+.machine-photo-tile img{z-index:1;background:#f3f4f1;width:100%;height:100%;min-height:0;object-fit:contain;padding:2px}
+.machine-photo-tile .exercise-art{height:58px;width:100%;border:0;border-radius:0}
+.machine-photo-caption{display:block;padding:2px 0;font-size:10px;font-weight:700;line-height:1.35}
+.machine-photo-name{padding:0;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.exercise-heading>.machine-photo-button{grid-area:art}
+.exercise-heading.has-photo{grid-template-columns:78px minmax(0,1fr)}
+.facility-entry{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:start;column-gap:8px;margin:6px 0}
+#machine-photo-dialog{width:min(440px,94vw);max-height:90vh;overflow:auto;padding:14px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);color:var(--text)}
+#machine-photo-dialog::backdrop{background:rgba(0,0,0,.78)}
+#machine-photo-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#machine-photo-dialog h2{margin:0;font-size:1.15rem}
+#machine-photo-dialog img{display:block;width:100%;height:min(48vh,350px);object-fit:contain;background:#f3f4f1;margin:10px 0}
+#machine-photo-dialog img[hidden],.machine-photo-tile img[hidden]{display:none}
+#machine-photo-dialog p{font-size:.9rem}
+#machine-photo-dialog a{color:var(--blue)}
 .exercise-art svg{display:block;width:100%;height:100%;}
 .exercise-art.muscle-guide svg{width:33px;height:45px;}
 .exercise-heading .ex-n{grid-area:name;align-self:end;}
@@ -1500,6 +1518,12 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
   </div>
 </div>
 
+<dialog id="machine-photo-dialog" aria-labelledby="machine-photo-title">
+  <header><h2 id="machine-photo-title"></h2><button type="button" class="mini-btn" onclick="document.getElementById('machine-photo-dialog').close()">閉じる</button></header>
+  <img id="machine-photo-full" alt="" referrerpolicy="no-referrer" onerror="this.hidden=true;document.getElementById('machine-photo-error').hidden=false">
+  <p id="machine-photo-error" hidden>写真を読み込めません。通信状況をご確認ください。</p>
+  <p id="machine-photo-model"></p><a id="machine-photo-source" target="_blank" rel="noopener noreferrer">DRAX JAPANの公式製品ページ</a>
+</dialog>
 <dialog id="recent-history" aria-labelledby="recent-history-title recent-history-name"
   oncancel="event.preventDefault();closeRecentHistory()" onclick="if(event.target===this)closeRecentHistory()">
   <div class="recent-history-head">
@@ -1561,7 +1585,7 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.37.0</div>
+    <div class="app-version">v3.37.2</div>
   </div>
   <button class="gym-switch" id="home-gym" type="button" aria-haspopup="dialog" aria-controls="gym-choice" onclick="openGymChoice()">
     <span><small>現在のジム</small><strong id="home-gym-name"></strong></span>
@@ -1985,7 +2009,7 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
     <div class="hdr-title">設定</div><div class="hdr-r"></div>
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.37.0</div></div></div>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.37.2</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -2689,7 +2713,7 @@ function weightEntryNote(part,name){
     stack:'使用するピンの表示値をkgで入力します。'};
   return basis?(notes[basis]+(mayRegisterWeightLevels(part,name)?' 種目編集で実機の目盛を登録できます。':'')):'';
 }
-// DRAXの製品仕様。設置台の裏付けがない候補値は自動で記録しない。
+// 新堀店の記録用。型式を一つに絞った候補はメーカー公称値として保存する。
 var SHINBORI_PLATE_START_SPECS={
   'チェストプレス':['PPCP105',1.3],'ショルダープレス':['PPSP106',6],'ラテラルレイズ':['PPLR110',1.8],
   'バイキングプレス':['PPVP117',2.1],'ペクトラルフライ':['PPPF118',null],'ロータリープルダウン':['PPRP101',1.5],
@@ -2698,6 +2722,11 @@ var SHINBORI_PLATE_START_SPECS={
   'Vスクワット':['PPVS107',27,'ppvs107-v'],'インクラインレバーロウ':['PPTBR114',8.6],
   'フラットベンチ':['PPHFB128',7],'インクラインベンチ':['PPHIB129',7],'デクラインベンチ':['PPHDB130',7],
   'スーパーホリゾンタルベンチプレス':['PPSHP116',12.5],'フルボディートレーナー':['PPFT112',9.5]
+};
+// 同じ店舗名に対応し得る別型番。初期値を選ぶには台の識別が必要。
+var SHINBORI_OTHER_MODELS={
+  PPHIB129:[['TWF105',4]], PPLP108:[['TWF501',35]], PPHFB128:[['TWF104',null]],
+  PPHDB130:[['TWF106',null]], TWF214:[['PPTBR114',8.6]], PPTBR114:[['TWF214',7,'twf214-t']]
 };
 function verifiedShinboriPlateStart(part,name){
   if(part==='背中'&&name==='ローロウ（プレートロード・新堀）')return SHINBORI_PLATE_START_SPECS['ローロウ'][1];
@@ -2717,14 +2746,22 @@ function machineStartKey(part,name,setup){
   return station&&shinboriSmith(part,name)?'新堀店|スミスマシン|'+station:'';
 }
 function validStartKg(value){return typeof value==='number'&&Number.isFinite(value)&&value>=0&&Number(value.toFixed(2))===value;}
-function shinboriMachineStart(part,name,setup,meta,date){
+function shinboriStartInfo(part,name,setup,meta,date){
   var fixed=verifiedShinboriPlateStart(part,name);
-  if(fixed!==null)return fixed;
+  if(fixed!==null)return {kg:fixed};
   var key=machineStartKey(part,name,setup);
   if(!key)return null;
   var pref=(meta||gEM())[key]||{};
   var kg=date==='2026-12-09'?pref.machine_start_dec9_kg:pref.machine_start_kg;
-  return validStartKg(kg)?kg:null;
+  if(validStartKg(kg))return {kg:kg};
+  if(date==='2026-12-09'&&validStartKg(pref.machine_start_kg))return null;
+  var spec=shinboriPlateSpec(part,name);
+  if(!spec||spec[1]===null||SHINBORI_OTHER_MODELS[spec[0]])return null;
+  return {kg:spec[1],model:spec[0]};
+}
+function shinboriMachineStart(part,name,setup,meta,date){
+  var info=shinboriStartInfo(part,name,setup,meta,date);
+  return info?info.kg:null;
 }
 function plateRecordLoad(st){
   if(!st||st.weight_basis!=='plate_total'||!validStartKg(st.machine_start_kg))return null;
@@ -2761,10 +2798,14 @@ function registerShinboriStart(){
   status.textContent='初期負荷 '+fmt(kg)+' kg を保存しました。'+(apply?'12月9日の記録に新しく反映したのは'+count+'セットです。':'');
 }
 function saveVerifiedShinboriPlateStart(st,part,name,meta,date){
-  if(st.weight_basis!=='plate_total'||st.machine_start_kg!=null||summaryNumber(st.weight_kg)===null)return false;
-  var base=shinboriMachineStart(part,name,st.machineSetup,meta,date);
-  if(typeof base!=='number'||!Number.isFinite(base)||base<0)return false;
-  st.machine_start_kg=base;
+  if(st.weight_basis!=='plate_total'||summaryNumber(st.weight_kg)===null)return false;
+  if(st.machine_start_kg!=null&&!st.machine_start_reference)return false;
+  var info=shinboriStartInfo(part,name,st.machineSetup,meta,date);
+  if(!info)return false;
+  if(st.machine_start_kg!=null&&(info.model||date!=='2026-12-09'))return false;
+  st.machine_start_kg=info.kg;
+  if(info.model)st.machine_start_reference=info.model;
+  else delete st.machine_start_reference;
   return true;
 }
 function reconcileShinboriStarts(sessions,meta){
@@ -2799,10 +2840,17 @@ function renderPlateSpecification(part,name){
   var fixed=verifiedShinboriPlateStart(part,name);
   var main=document.getElementById('weight-machine-start'),link=document.getElementById('weight-machine-source');
   var extra=document.getElementById('weight-machine-alternatives');extra.textContent='';
+  function offerModel(container,spec){
+    if(spec[1]===null||fixed!==null||!key)return;
+    var button=document.createElement('button');button.type='button';button.className='mini-btn';
+    button.textContent=spec[0]+' の '+fmt(spec[1])+' kg を入力';
+    button.onclick=function(){document.getElementById('weight-start-input').value=String(spec[1]);};
+    container.appendChild(button);
+  }
   function productLink(spec){
     var a=document.createElement('a');a.href='https://drax.co.jp/product/'+(spec[2]||spec[0].toLowerCase())+'/';
     a.target='_blank';a.rel='noopener noreferrer';a.textContent=spec[0]+'（'+(spec[1]===null?'開始値未掲載':fmt(spec[1])+' kg')+'）';
-    var row=document.createElement('div');row.appendChild(a);extra.appendChild(row);
+    var row=document.createElement('div');row.appendChild(a);offerModel(row,spec);extra.appendChild(row);
   }
   link.hidden=smith;
   if(smith){
@@ -2813,19 +2861,16 @@ function renderPlateSpecification(part,name){
     link.textContent=item[0]+' の製品仕様';
     main.textContent=fixed!==null?'照合済み '+item[0]+'。記録に使う初期負荷は '+fmt(fixed)+' kg です。メーカーの片側・左右合計の区別は未公表です。':
       '候補型式 '+item[0]+'。メーカー公称値は'+(item[1]===null?'未公表（TBA）':fmt(item[1])+' kg')+'。実機の型番と、機械全体での初期負荷を確認して登録してください。';
-    if(item[0]==='PPHIB129')productLink(['TWF105',4]);
-    if(item[0]==='PPLP108')productLink(['TWF501',35]);
-    if(item[0]==='PPHFB128')productLink(['TWF104',null]);
-    if(item[0]==='PPHDB130')productLink(['TWF106',null]);
-    if(item[0]==='TWF214')productLink(SHINBORI_PLATE_START_SPECS['インクラインレバーロウ']);
-    if(item[0]==='PPTBR114')productLink(SHINBORI_PLATE_START_SPECS['ティーバーロー']);
+    var alternatives=SHINBORI_OTHER_MODELS[item[0]];
+    if(alternatives){offerModel(extra,item);alternatives.forEach(productLink);}
+    else if(item[1]!==null)main.textContent='初期負荷 '+fmt(item[1])+' kg は '+item[0]+' のメーカー公称値です。店舗の型式は未確認です。実機で確認した値を登録すると、その値を優先します。';
   }
   document.getElementById('weight-start-registration').hidden=fixed!==null||!key;
   var formKey=name+'|'+key;
   if(details.getAttribute('data-form-key')!==formKey){
     details.setAttribute('data-form-key',formKey);
-    var base=shinboriMachineStart(part,name,setup);
-    document.getElementById('weight-start-input').value=base===null?'':String(base);
+    var saved=key&&(gEM()[key]||{}).machine_start_kg;
+    document.getElementById('weight-start-input').value=validStartKg(saved)?String(saved):'';
     document.getElementById('weight-start-dec9').checked=toDay()==='2026-12-09';
     document.getElementById('weight-start-status').textContent='';
   }
@@ -2834,9 +2879,9 @@ function renderPlateLoad(){
   var el=document.getElementById('weight-load');
   el.hidden=shinboriWeightBasis(S.part,S.ex)!=='plate_total';
   if(el.hidden)return;
-  var kg=shinboriMachineStart(S.part,S.ex,currentStartSetup());
+  var info=shinboriStartInfo(S.part,S.ex,currentStartSetup()),kg=info&&info.kg;
   var load=plateRecordLoad({weight_basis:'plate_total',weight_kg:S.w,machine_start_kg:kg});
-  el.textContent=load===null?'初期負荷未確認 · 追加プレートのみ記録':'記録上の合計負荷 '+fmt(load)+' kg（初期 '+fmt(kg)+' ＋ 追加 '+fmt(S.w)+'）';
+  el.textContent=load===null?'初期負荷未確認 · 追加プレートのみ記録':'記録上の合計負荷 '+fmt(load)+' kg（初期 '+fmt(kg)+(info.model?'［メーカー参考］':'')+' ＋ 追加 '+fmt(S.w)+'）';
 }
 function renderWeightEntryNote(){
   renderPlateSpecification(S.part,S.ex);
@@ -2949,7 +2994,7 @@ function recordedSetDescription(part,name,st){
   var setup=st.machineSetup&&formatMachineSetup(part,name,st.machineSetup);
   var effort=setEffortLabel(st.effort);
   var load=plateRecordLoad(st);
-  var start=st.weight_basis!=='plate_total'?'':load===null?' / 初期負荷未確認':' / 初期負荷 '+fmt(st.machine_start_kg)+'kg / 記録上の合計負荷 '+fmt(load)+'kg';
+  var start=st.weight_basis!=='plate_total'?'':load===null?' / 初期負荷未確認':' / 初期負荷 '+fmt(st.machine_start_kg)+'kg'+(st.machine_start_reference?'（メーカー参考）':'')+' / 記録上の合計負荷 '+fmt(load)+'kg';
   return setDesc(part,st,name)+start+(setup?' / '+setup:'')+(effort?' / '+effort:'');
 }
 function grpCfg(part,name){
@@ -3511,8 +3556,8 @@ function facilityLoadNote(name,row,prefs){
   var part=row.part,exercise=row.exercise;
   var spec=shinboriPlateSpec(part,exercise);
   if(spec){
-    var kg=shinboriMachineStart(part,exercise,null,prefs);
-    if(kg!==null)return '初期 '+fmt(kg)+' kg ＋ 追加プレート';
+    var info=shinboriStartInfo(part,exercise,null,prefs);
+    if(info)return '初期 '+fmt(info.kg)+' kg'+(info.model?'（メーカー参考）':'')+' ＋ 追加プレート';
     return spec[1]===null?'初期負荷未確認 · メーカー値未公表':'初期負荷未確認 · 候補 '+spec[0]+' は '+fmt(spec[1])+' kg';
   }
   if(name==='スミスマシン')return '3台 · バーの初期負荷を台ごとに登録';
@@ -3575,7 +3620,8 @@ function renderFacilityMenu(){
       }
       var title=document.createElement('span');title.className='facility-name';title.textContent=name+(rows.length>1?'（'+rows.length+'種目）':'');head.appendChild(title);
       var note=document.createElement('span');note.className='facility-weight-note';note.textContent=facilityLoadNote(name,rows[0],prefs);head.appendChild(note);
-      list.appendChild(el);
+      var entry=document.createElement('div');entry.className='facility-entry';entry.setAttribute('data-facility-entry',name);
+      entry.innerHTML=machinePhotoButton(name,'');entry.appendChild(el);list.appendChild(entry);
     });
   });
   if(!byName.size)list.textContent='一致する設備はありません。';
@@ -4467,6 +4513,84 @@ function prepareGuideReference(part,name,pref){
   }).join('');
   select.value=EXERCISE_MUSCLE_PROFILES.has(pref.guide_source)?pref.guide_source:'';
 }
+var SHINBORI_PHOTOS=new Map([
+  ["シーテッドチェストプレス", ["twma301", "2024/12/TWMA301-Chest-Press-984x1200.webp", "TWMA301 チェストプレス"]],
+  ["コンバージングインクラインチェストプレス", ["vt318", "2026/06/VT318-Converging-Incline-Chest-Press-969x1200.webp", "VT318 コンバージングインクラインチェストプレス"]],
+  ["コンバージングショルダープレス", ["va316", "2026/06/VA316-Converging-Shoulder-Press-1200x1111.webp", "VA316 コンバージングショルダープレス"]],
+  ["スタンディングラテラルレイズ", ["va320", "2026/06/VA320-Standing-Lateral-Raise-645x1200.webp", "VA320 スタンディングラテラルレイズ"]],
+  ["ワイドペックフライ／リアデルト", ["va310-1", "2026/06/VA310-1-Wide-Pec-deck-fly-Rear-Delt-629x1200.webp", "VA310-1 ワイドペックフライ/リアデルト"]],
+  ["バタフライ", ["twma306", "2024/12/%EC%95%84%ED%81%AC%EB%A6%B4-%EB%B2%84%ED%84%B0%ED%94%8C%EB%9D%BC%EC%9D%B4-748x1200.webp", "TWMA306 バタフライ"]],
+  ["ラットプルダウン", ["twma305", "2024/12/TWMA305-Lat-Pull-Down.webp", "TWMA305 ラットプルダウン"]],
+  ["ロングプル", ["twma303", "2024/12/TWMA303-Long-Pull.webp", "TWMA303 ロングプル"]],
+  ["ロングプル／ラットプルダウン デュアル", ["twma331", "2024/12/TalkMedia_i_f7a62623d354.png-780x1200.webp", "TWMA331 ロングプル& ラットプルダウン デュアル"]],
+  ["アシストチン／ディップ", ["twma308", "2024/12/TWMA308-%E3%82%A2%E3%82%B7%E3%82%B9%E3%83%88%E3%83%81%E3%83%B3-%E3%83%87%E3%82%A3%E3%83%83%E3%83%97.webp", "TWMA308 アシストチン/ ディップ"]],
+  ["シーテッドロウ", ["twma311", "2024/12/TWMA311-%E3%82%B7%E3%83%BC%E3%83%86%E3%83%83%E3%83%89%E3%83%AD%E3%82%A6-732x1200.webp", "TWMA311 シーテッドロウ"]],
+  ["アブドミナル／バックエクステンション デュアル", ["twma231", "2024/12/TWMA231-Abdominal-BackExtension-with-DRAXfit-958x1200.webp", "TWMA231 アブドミナル& バックエクステンション デュアル"]],
+  ["アームカール", ["twma309", "2024/12/TWMA309-%E3%82%A2%E3%83%BC%E3%83%A0%E3%82%AB%E3%83%BC%E3%83%AB-714x1200.webp", "TWMA309 アームカール"]],
+  ["ISOバイセップカール", ["va322-iso", "2026/06/VA322-ISO-Biceps-Curl-961x1200.webp", "VA322 ISO バイセップカール"]],
+  ["ISOトライセップス", ["va323-iso", "2026/06/VA323-ISO-Tricep-826x1200.webp", "VA323 ISO トライセップス"]],
+  ["ロータリートルソ", ["twma204", "2024/12/TWMA204-Lotary-Torso-919x1200.webp", "TWMA204 ロータリートルソー"]],
+  ["シーテッドディップ", ["twma313", "2024/12/TWMA313-Seated-Dip2-880x1200.webp", "TWMA313 シーテッドディップ"]],
+  ["シーテッドレッグプレス", ["twma101", "2024/12/TWMA101-Seated-Leg-Press.webp", "TWMA101 シーテッドレッグプレス"]],
+  ["レッグエクステンション ROM", ["twma102-1", "2024/12/TWMA102-1-Leg-Extension-1-867x1200.webp", "TWMA102-1 レッグエクステンション（ROM 付）"]],
+  ["シーテッドレッグカール ROM", ["twma103-2", "2024/12/TWMA103-Seated-Leg-Curl-1.webp", "TWMA103-2 シーテッドレッグカール（ROM 付）"]],
+  ["ライイングレッグカール", ["twma103-1", "2024/12/TWMA103-1-%E3%83%A9%E3%82%A4%E3%82%A4%E3%83%B3%E3%82%B0%E3%83%AC%E3%83%83%E3%82%B0%E3%82%AB%E3%83%BC%E3%83%AB.webp", "TWMA103-1 ライイングレッグカール"]],
+  ["スクワット＆カーフ", ["twma108", "2024/12/TWMA108-Squat-Calf-796x1200.webp", "TWMA108 スクワット& カーフ"]],
+  ["ヒップアダクター／アブダクター デュアル", ["twma109", "2024/12/TWMA109-Hip-Adductor-Hip-Abductor-1-883x1200.webp", "TWMA109 ヒップアダクター& ヒップアブダクター デュアル"]],
+  ["ヒップスラストマシン", ["va111", "2026/06/VA111Hip-Thrust-Machine-1072x1200.webp", "VA111 ヒップスラストマシン"]],
+  ["デュアルアジャスタブルプーリー", ["twma402", "2024/12/TWMA402-Dual-Pulley-884x1200.webp", "TWMA402 デュアルプーリー"]],
+  ["パワーラック", ["twf302", "2024/12/TWF302-Power-Rack.webp", "TWF302 パワーラック"]],
+  ["ハーフラック", ["twf308", "2024/12/TWF308-Half-Rack.webp", "TWF308 ハーフラック"]],
+  ["スミスマシン", ["twf701", "2024/12/TWF701-Smith-Machine.webp", "TWF701 スミスマシン"]],
+  ["ダンベル", ["dumbbells", "2024/12/DRAX-Dumbbell.png", "ダンベル"]],
+  ["チン＆ディップ", ["twf304", "2024/12/TWF304-ChinDip-676x1200.webp", "TWF304 チン& ディップ"]],
+  ["セーフティスパインベンチ", ["twf210-1", "2024/12/TWF210-1-Safety-Spine-Bench-with-black-frame-1200x1113.webp", "TWF210-1 セーフティスパインベンチ"]],
+  ["アブクランチベンチ", ["twf209", "2024/12/TWF209-Ab-Clunch-Bench-1200x947.webp", "TWF209 アブクランチベンチ"]],
+  ["バックエクステンションベンチ", ["twf213", "2024/12/TWF213-Back-Extension-Bench-1176x1200.webp", "TWF213 バックエクステンションベンチ"]],
+  ["アジャスタブル アームカールラック", ["twf220", "2026/06/TWF220-Adjustable-Arm-Curl-Rack-1075x1200.webp", "TWF220 アジャスタブルアームカールラック"]],
+  ["アジャスタブルマルチデクラインベンチ", ["twf219", "2024/12/TWF219-Adjustable-Multi-Decline-Bench-with-black-frame-1056x1200.webp", "TWF219 アジャスタブルマルチデクラインベンチ"]],
+  ["チェストプレス（プレートロード）", ["ppcp105", "2024/12/PP105-Chest-Press1-842x1200.webp", "PPCP105 チェストプレス"]],
+  ["ショルダープレス（プレートロード）", ["ppsp106", "2024/12/PP106-Shoulder-Press1-1200x1091.webp", "PPSP106 ショルダープレス"]],
+  ["ラテラルレイズ（プレートロード）", ["pplr110", "2024/12/PPLR110-Lateral_Raise-1016x1200.webp", "PPLR110 ラテラルレイズ"]],
+  ["バイキングプレス（プレートロード）", ["ppvp117", "2026/06/PPVP117-Viking-Press-765x1200.webp", "PPVP117 バイキングプレス"]],
+  ["ペクトラルフライ（プレートロード）", ["pppf118", "2026/06/PPPF118-Pectoral-Fly-scaled-1-1200x799.webp", "PPPF118 ペクトラルフライ"]],
+  ["ロータリープルダウン（プレートロード）", ["pprp101", "2024/12/PPRP101-%E3%83%AD%E3%83%BC%E3%82%BF%E3%83%AA%E3%83%BC%E3%83%97%E3%83%AB%E3%83%80%E3%82%A6%E3%83%B3.webp", "PPRP101 ロータリープルダウン"]],
+  ["ハイロウ（プレートロード）", ["pphr102", "2024/12/PP102-High-Row1-814x1200.webp", "PPHR102 ハイロウ"]],
+  ["フロントロウ（プレートロード）", ["ppfr103", "2024/12/PPFR103-Front-Row1-1131x1200.webp", "PPFR103 フロントロウ"]],
+  ["ローロウ（プレートロード）", ["pplr104", "2024/12/PP104-Low-Row1-836x1200.webp", "PPLR104 ローロウ"]],
+  ["ティーバーロー（プレートロード）", ["twf214-t", "2024/12/TWF214-T-Bar-Low-1200x618.webp", "TWF214 T バーロウ"]],
+  ["パワーレッグプレス（プレートロード）", ["pplp108", "2024/12/PPLP108-Power-Leg-Press-45DEG.png", "PPLP108 パワーレッグプレス 45DEG"]],
+  ["ハックスクワット（プレートロード）", ["pphs109", "2024/12/PPHS109-Hack-Squat-1200x1006.webp", "PPHS109 ハックスクワット"]],
+  ["Vスクワット（プレートロード）", ["ppvs107-v", "2024/12/PPVS107-V-Squat-1200x1196.webp", "PPVS107 V スクワット"]],
+  ["インクラインレバーロウ（プレートロード）", ["pptbr114", "2026/06/PPTBR114-T-Bar-Row-scaled-1-1200x934.webp", "PPTBR114 Tバーロウ"]],
+  ["フラットベンチ（プレートロード）", ["pphfb128", "2026/06/PPHFB128-Flat-Bench-scaled-1-1200x952.webp", "PPHFB128 フラットベンチ"]],
+  ["インクラインベンチ（プレートロード）", ["pphib129", "2026/06/PPHIB129-Incline-Bench-1200x1133.webp", "PPHIB129 インクラインベンチ"]],
+  ["デクラインベンチ（プレートロード）", ["pphdb130", "2026/06/PPHDB130-Decline-Bench-scaled-1-1200x720.webp", "PPHDB130 デクラインベンチ"]],
+  ["スーパーホリゾンタルベンチプレス（プレートロード）", ["ppshp116", "2026/06/PPSHP116-Super-Horizontal-Bench-Press-scaled-1-1200x913.webp", "PPSHP116 スーパーホリゾンタルベンチプレス"]],
+  ["フルボディートレーナー（プレートロード）", ["ppft112", "2025/05/PPFT112-Full-Body-Trainer1-1200x886.webp", "PPFT112 フルボディトレーナー"]],
+  ["ランニングマシン", ["nrx", "2024/12/%E3%82%A2%E3%82%BB%E3%83%83%E3%83%88-2-1.webp", "NRXシリーズ"]],
+  ["アップライトバイク", ["tbu9000", "2024/12/Upright-Bike-LED-Black-from-back-698x1200.webp", "TBU9000"]],
+  ["リカンベントバイク", ["tbr9000", "2024/12/Recumbent-Bike-LED-Black-1-1001x1200.webp", "TBR9000"]],
+  ["クロストレーナー", ["de6", "2024/12/Elliptical_led_BK-from-back-1059x1200.webp", "DE6"]]
+]);
+var DRAX_PHOTO_BASE='https://drax.co.jp/draxjapan/wp-content/uploads/';
+var SHINBORI_PHOTO_MATCHES=new Set(['vt318','twma109','twma309','va322-iso','pplr104','pphdb130']);
+function machinePhotoButton(facility,fallback){
+  var photo=SHINBORI_PHOTOS.get(facility);
+  var caption=SHINBORI_PHOTO_MATCHES.has(photo[0])?'同型の写真':'参考写真';
+  return '<button type="button" class="machine-photo-button" aria-haspopup="dialog" aria-label="'+esc(facility+'の'+caption+'を拡大')+'" onclick="event.stopPropagation();openMachinePhoto(\''+escJS(facility)+'\')">'
+    +'<span class="machine-photo-tile">'+(fallback||'<span>写真を見る</span>')
+    +'<img alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true" src="'+esc(DRAX_PHOTO_BASE+photo[1])+'"></span><span class="machine-photo-caption">'+caption+' ⤢</span></button>';
+}
+function openMachinePhoto(facility){
+  var photo=SHINBORI_PHOTOS.get(facility);if(!photo)return;
+  var dialog=document.getElementById('machine-photo-dialog'),img=document.getElementById('machine-photo-full');
+  document.getElementById('machine-photo-title').textContent=facility;
+  document.getElementById('machine-photo-model').textContent=photo[2]+' ｜ '+(SHINBORI_PHOTO_MATCHES.has(photo[0])?'新堀店で照合した型式のメーカー写真':'メーカーの参考写真（新堀店の設置型式は未確認）');
+  document.getElementById('machine-photo-source').href='https://drax.co.jp/product/'+photo[0]+'/';
+  document.getElementById('machine-photo-error').hidden=true;img.hidden=false;img.alt=photo[2];img.src=DRAX_PHOTO_BASE+photo[1];
+  dialog.showModal();
+}
 function exerciseMenuHeading(part,ex,facilities,hidden){
   var name=ex.name,label=shinboriPlateLabel(part,name);
   var group=gymMenu()==='shinbori'?SHINBORI_MENU[part].get(name):'';
@@ -4480,9 +4604,11 @@ function exerciseMenuHeading(part,ex,facilities,hidden){
     +(detail?'<span>'+esc(detail)+'</span>':'');
   // 英字の店舗名は、スマホ幅では全角約8文字分を使う。
   var wide=label.endsWith(' (FIT PLACE 24)')?label.slice(0,-' (FIT PLACE 24)'.length).length>=8:label.length>=16;
-  return '<div class="exercise-heading graph-color '+partClass(part)+(wide?' wide-title':'')+'">'
-    +'<button type="button" class="exercise-open" aria-label="'+esc(label+'を開く')+'">'+exerciseArt(pose,kind,part)+'</button>'
-    +'<div class="ex-n">'+esc(label)+(hidden?' <span style="color:#f97316;font-size:12px;">非表示</span>':'')+'</div>'
+  var facility=facilities.find(function(n){return SHINBORI_PHOTOS.has(n);}),art=exerciseArt(pose,kind,part);
+  var title=esc(label)+(hidden?' <span style="color:#f97316;font-size:12px;">非表示</span>':'');
+  return '<div class="exercise-heading graph-color '+partClass(part)+(wide?' wide-title':'')+(facility?' has-photo':'')+'">'
+    +(facility?machinePhotoButton(facility,art):'<button type="button" class="exercise-open" aria-label="'+esc(label+'を開く')+'">'+art+'</button>')
+    +(facility?'<button type="button" class="ex-n machine-photo-name" aria-label="'+esc(label+'を開く')+'">'+title+'</button>':'<div class="ex-n">'+title+'</div>')
     +'<div class="equipment-kind">'+(tags||'器具未分類')+'</div></div>';
 }
 function addExCard(list,ex,part,isDone,sessions){
@@ -7509,7 +7635,7 @@ function saveSetEdit(){
       var oldStation=String(st.machineSetup&&st.machineSetup.station||'').trim();
       st.machineSetup=revised;
       if(st.weight_basis==='plate_total'&&oldStation!==String(revised.station||'').trim()){
-        delete st.machine_start_kg;
+        delete st.machine_start_kg;delete st.machine_start_reference;
         var date=ss[r.si].date;
         if(date>='2026-12-09')saveVerifiedShinboriPlateStart(st,ex.part,ex.parent_name||ex.name,undefined,date==='2026-12-09'?date:undefined);
       }
@@ -7793,9 +7919,11 @@ function withSetRecordFields(record,other){
   var out=withRecordFields(record,other,keepOriginalStation?['weight_basis']:SET_RECORD_FIELDS);
   if(out.weight_basis==='plate_total'&&other.weight_basis==='plate_total'&&
       String(out.machineSetup&&out.machineSetup.station||'').trim()===String(other.machineSetup&&other.machineSetup.station||'').trim()){
+    var copyReference=out.machine_start_kg==null&&validStartKg(other.machine_start_kg)&&other.machine_start_reference;
     if(out.machine_start_kg===null&&validStartKg(other.machine_start_kg)){
       out=Object.assign({},out,{machine_start_kg:other.machine_start_kg});
     }else out=withRecordFields(out,other,['machine_start_kg']);
+    if(copyReference)out=Object.assign({},out,{machine_start_reference:copyReference});
   }
   return out;
 }
