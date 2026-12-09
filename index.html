@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-GdyHadAXu+psmxCAexT+DHEYSTpwvuMnjw2yakvIe8w='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-YQkZKXjVdoxSpPQSjqmnrR/1fMVascBEX7N5G92MhVs='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -618,15 +618,22 @@ button.sv{appearance:none;-webkit-appearance:none;}
 .draft-source{color:var(--text2);font-weight:700;letter-spacing:normal;}
 .draft-value{display:block;width:100%;font-size:28px;font-weight:900;color:var(--text);text-align:center;margin:6px 0;font-variant-numeric:tabular-nums;background:transparent;border:none;border-radius:12px;font-family:inherit;cursor:pointer;padding:6px 4px;-webkit-tap-highlight-color:rgba(var(--theme-active-rgb,76,141,255),.28);}
 @media (max-width:640px){.draft-grid{grid-template-columns:1fr;}.rest-card{grid-template-columns:1fr}.rest-card .rest-value{text-align:left}.draft-card{margin-left:14px;margin-right:14px;}}
-@media (max-width:640px){
-  #sset.on{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;touch-action:pan-y;height:100dvh;max-height:100dvh;min-height:100svh;}
-  #sset .set-top{position:static!important;display:block;flex:none;}
-  #sset .set-ctr{padding-bottom:8px;}
-  #sset.on>.scroll{display:block!important;flex:none!important;min-height:auto!important;height:auto!important;overflow:visible!important;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:calc(220px + var(--safe-b));}
-  #sset .post-wait,#sset .rest-card,#sset .prev-compare,#sset .set-info,#sset .meter-grid,#sset .meter-card,#sset .ach-bar{position:static!important;}
-  #sset .ach-bar{bottom:auto!important;z-index:2;margin-bottom:22px;}
-  #sset .quick-row,#sset .log-box{margin-bottom:22px;}
-}
+/* スマホはセット番号のすぐ下で入力・記録。画面自体をスクロールできるようにする。 */
+#sset.compact-set.on{display:block!important;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;height:100dvh;max-height:100dvh;min-height:100svh;}
+#sset.compact-set .set-top{position:static;}
+#sset.compact-set .set-ctr{padding-block:4px;}
+#sset.compact-set.on>#set-scroll{display:block;min-height:auto;height:auto;overflow:visible;padding-bottom:calc(220px + var(--safe-b));}
+#sset.compact-set .meter-grid{margin-top:10px;gap:8px;}
+#sset.compact-set .meter-grid>.meter-card{padding:10px 12px;}
+#sset.compact-set .meter-grid .inp-lbl{padding-right:28px;margin-bottom:8px;}
+#sset.compact-set .meter-grid .su{top:-27px;}
+#sset.compact-set .meter-grid .sb{height:auto;min-height:48px;}
+#sset.compact-set .meter-grid .sv{min-height:48px;}
+#sset.compact-set .boost-row{display:flex;gap:6px;margin-top:8px;}
+#sset.compact-set .boost-row .sb{flex:1;}
+#sset.compact-set .ach-bar{position:static;margin:10px 16px 0;padding:6px;gap:10px;}
+#sset.compact-set .abtn{min-height:56px;padding:12px 8px;font-size:20px;}
+#sset.compact-set .quick-row,#sset.compact-set .log-box{margin-bottom:22px;}
 
 .summary-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px;}
 .summary-box{background:var(--theme-paper,#151A22);border:1px solid var(--line2);border-radius:14px;padding:14px;}
@@ -1466,7 +1473,7 @@ html[data-gym=shinbori] #sex .ex-arr,html[data-gym=shinbori] #sex .ex-card.done:
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.35.0</div>
+    <div class="app-version">v3.35.1</div>
   </div>
   <button class="gym-switch" id="home-gym" type="button" aria-haspopup="dialog" aria-controls="gym-choice" onclick="openGymChoice()">
     <span><small>現在のジム</small><strong id="home-gym-name"></strong></span>
@@ -1878,7 +1885,7 @@ html[data-gym=shinbori] #sex .ex-arr,html[data-gym=shinbori] #sex .ex-card.done:
     <div class="hdr-title">設定</div><div class="hdr-r"></div>
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.35.0</div></div></div>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.35.1</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -3024,23 +3031,31 @@ function setScrollMetrics(){
   dbg('sset overflowY='+cs.overflowY+' height='+cs.height+' display='+cs.display+' set-scroll overflowY='+cc.overflowY+' height='+cc.height);
   dbg('body overflow='+getComputedStyle(document.body).overflow+' html overflow='+getComputedStyle(document.documentElement).overflow+' fixed='+fixed.slice(0,8).join(','));
 }
+function setupSetLayout(){
+  if(!window.matchMedia)return;
+  var phone=window.matchMedia('(max-width:640px), (pointer:coarse) and (orientation:landscape) and (max-height:480px)');
+  var screen=document.getElementById('sset'),panel=document.getElementById('set-scroll');
+  var meters=panel.querySelector('.meter-grid'),actions=panel.querySelector('.ach-bar');
+  function apply(){
+    if(screen.classList.contains('compact-set')===phone.matches)return;
+    screen.classList.toggle('compact-set',phone.matches);
+    // 既存の入力欄とボタンを移動し、読み上げ・キーボードの順番も表示順にそろえる。
+    if(phone.matches){
+      panel.prepend(meters,actions);
+    }else{
+      document.getElementById('workout-setup').before(meters);
+      panel.querySelector('.quick-row').before(actions);
+    }
+  }
+  apply();
+  if(phone.addEventListener)phone.addEventListener('change',apply);
+  else phone.addListener(apply);
+}
 function restoreSetScrollAfterShow(){
   var ss=document.getElementById('sset'),sc=document.getElementById('set-scroll');
-  var mobile=false;try{mobile=window.matchMedia&&window.matchMedia('(max-width:640px)').matches;}catch(e){}
-  if(ss){
-    ss.style.webkitOverflowScrolling='touch';ss.style.touchAction='pan-y';
-    if(mobile){ss.style.display='block';ss.style.overflowY='auto';ss.style.overflowX='hidden';ss.style.height='100dvh';ss.style.maxHeight='100dvh';}
-    else{ss.style.overflowY='';ss.style.overflowX='';ss.style.height='';ss.style.maxHeight='';}
-    try{ss.scrollTop=0;}catch(e){}
-  }
-  if(sc){
-    sc.style.webkitOverflowScrolling='touch';sc.style.touchAction='pan-y';
-    if(mobile){sc.style.display='block';sc.style.overflow='visible';sc.style.overflowY='visible';sc.style.height='auto';sc.style.minHeight='auto';sc.style.paddingBottom='calc(220px + env(safe-area-inset-bottom,0px))';}
-    else{sc.style.overflowY='auto';sc.style.overflow='';sc.style.height='';sc.style.minHeight='';sc.style.paddingBottom='';}
-    try{sc.scrollTop=0;}catch(e){}
-  }
+  ss.scrollTop=0;sc.scrollTop=0;
   ['fail-md','rec-md','nm'].forEach(function(id){var el=document.getElementById(id);if(el&&el.classList&&!el.classList.contains('keep-open')){el.classList.remove('on');if(id==='nm')el.style.display='none';}});
-  dbg('set scroll restored mobile='+mobile);
+  dbg('set scroll restored mobile='+ss.classList.contains('compact-set'));
   setScrollMetrics();
 }
 function forceShowScreen(id){
@@ -4715,7 +4730,7 @@ function renderSet(){
   document.getElementById('w-unit').textContent=isCardio()?'km/h':'kg';
   document.getElementById('r-lbl').textContent=isCardio()?'時間':'レップ数';
   document.getElementById('r-unit').textContent=isCardio()?'分':'回';
-  document.getElementById('w-boost').style.display=isCardio()?'none':'grid';
+  document.getElementById('w-boost').style.display=isCardio()?'none':'';
   renderWeightEntryNote();
   renderWeightButtons('weight-blk',aw);
   var prev=getPrevAny(S.part,S.ex),pr=bestForNames(S.part,aliasesFor(S.part,S.ex)),intSec=nextRestSec(S.part,S.ex,sets.length+1);
@@ -7021,6 +7036,7 @@ function bindCriticalButtons(){
 try{
   document.getElementById('loading').style.display='none';
   cleanupStaleWalkingSession();
+  setupSetLayout();
   bindCriticalButtons();
   bindZoomDebug();
   updDebugBtn();
