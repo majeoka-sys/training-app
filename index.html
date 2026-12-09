@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-mKEJ4QO/GNGPd0RHWVcoOUyDDMd5ASIRWpZdDChn/AM='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-JCJjwhhpEMe4AZVhmXHETitEc713j0IMJv40ldKIfD8='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -71,6 +71,9 @@ html,body{margin:0;padding:0;background:var(--theme-canvas,#02040A);color:var(--
 .home-mini{border:1px solid rgba(var(--theme-active-rgb,76,141,255),.42);background:rgba(var(--theme-active-rgb,76,141,255),.12);color:var(--theme-focus-pale,#dbeafe);border-radius:999px;padding:8px 10px;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer;}
 .elapsed-chip{display:none;border:1px solid rgba(var(--theme-secondary-rgb,34,211,238),.32);background:rgba(var(--theme-secondary-rgb,34,211,238),.1);color:var(--theme-cyan-soft,#bff6ff);border-radius:999px;padding:6px 9px;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;}
 .elapsed-chip.on{display:inline-flex;}
+.clock-edit{margin-top:10px;color:var(--text2);font-size:14px;}
+.clock-edit summary{cursor:pointer;padding:6px 0;}
+.clock-edit input{font:inherit;padding:5px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);}
 .home-elapsed-wrap{display:flex;justify-content:flex-end;padding:0 18px 8px;}
 .home-elapsed-wrap .elapsed-chip{font-size:12px;padding:7px 11px;}
 @media (max-width:430px){.global-tools{min-width:72px;gap:5px}.home-mini{padding:7px 8px;font-size:11px}.elapsed-chip{font-size:10px;padding:5px 7px}.hdr-title{font-size:18px}}
@@ -1585,7 +1588,7 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.37.2</div>
+    <div class="app-version">v3.38.0</div>
   </div>
   <button class="gym-switch" id="home-gym" type="button" aria-haspopup="dialog" aria-controls="gym-choice" onclick="openGymChoice()">
     <span><small>現在のジム</small><strong id="home-gym-name"></strong></span>
@@ -2009,7 +2012,7 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
     <div class="hdr-title">設定</div><div class="hdr-r"></div>
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.37.2</div></div></div>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.38.0</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -3421,42 +3424,94 @@ function cleanupCurrentEmptySelection(){
         es.splice(ei,1);changed=true;break;
       }
     }
-    if(changed){pruneEmptySession(ss,si);break;}
+    if(changed){if(!sess.menu_started_at)pruneEmptySession(ss,si);break;}
   }
   if(changed){if(!pS(ss))return false;S.sess=null;S.exE=null;S.nextDraft=null;updateGlobalElapsed();dbg('empty exercise selection cleaned');}
   return changed;
 }
-function todayTrainingStartMs(){
-  var s=getTodSess();if(!s)return 0;
-  var times=[],has=false,es=s.exercises||[];
-  for(var i=0;i<es.length;i++){
-    var ex=es[i];
-    if(!exerciseHasTrainingActivity(ex))continue;has=true;
-    if(ex.cardio&&ex.cardio.startTime)times.push(Date.parse(ex.cardio.startTime)||0);
-    var sets=ex.sets||[];
-    for(var k=0;k<sets.length;k++)if(sets[k].performed_at)times.push(Date.parse(sets[k].performed_at)||0);
-  }
-  if(!has)return 0;if(s.started_at)times.push(Date.parse(s.started_at)||0);
-  times=times.filter(function(v){return v>0;});
+// 日単位の時計と、セット間の休憩・ウォーキングのタイマーは別に管理する。
+function trainingStartMs(session){
+  if(!session)return 0;
+  var selected=syncStamp(session.menu_started_at);
+  if(selected)return selected;
+  if(!sessionHasTrainingActivity(session))return 0;
+  var times=[];
+  function add(value){var ms=syncStamp(value);if(ms)times.push(ms);}
+  add(session.started_at);
+  (session.exercises||[]).forEach(function(ex){
+    if(!exerciseHasTrainingActivity(ex))return;
+    add(ex.cardio&&ex.cardio.startTime);add(ex.performed_at);
+    (ex.sets||[]).forEach(function(set){add(set.performed_at);});
+  });
   return times.length?Math.min.apply(null,times):0;
 }
-function elapsedText(ms){
-  var sec=Math.max(0,Math.floor((Date.now()-ms)/1000)),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
-  return h>0?'経過 '+h+':'+p2(m)+':'+p2(s):'経過 '+m+':'+p2(s);
+function startSelectedMenuClock(){
+  var sessions=gS(),session=getTodSess(sessions);
+  if(session&&(syncStamp(session.ended_at)||trainingStartMs(session)))return true;
+  var now=new Date().toISOString();
+  if(!session){session={id:uid(),date:toDay(),exercises:[],ended_at:null};sessions.push(session);}
+  session.started_at=now;session.menu_started_at=now;
+  if(!pS(sessions))return false;
+  updateGlobalElapsed();
+  return true;
+}
+function clockTime(ms){var d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes());}
+function elapsedText(ms,end){
+  var sec=Math.max(0,Math.floor(((end||Date.now())-ms)/1000)),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  return (end?'終了 · ':'経過 ')+(h?h+':'+p2(m):m)+':'+p2(s);
+}
+function clockRow(session){
+  var start=trainingStartMs(session),end=syncStamp(session&&session.ended_at);
+  if(!start&&!end)return '';
+  return '<div class="summary-parts"><span class="summary-chip">開始 '+(start?clockTime(start):'未記録')+'</span><span class="summary-chip">終了 '+(end?clockTime(end):(session.date===toDay()?'計測中':'未記録'))+'</span></div>';
+}
+function trainingClockPanel(session){
+  var row=clockRow(session);if(!row)return '';
+  var end=syncStamp(session.ended_at);
+  return '<div class="summary-section">'+row+'<details class="clock-edit" data-date="'+esc(session.date)+'"><summary>終了時刻を'+(end?'修正':'入力')+'</summary>'
+    +'<label>終了 <input type="time" value="'+(end?clockTime(end):'')+'"></label> <button type="button" class="mini-btn" onclick="saveClockEndInput(this.parentElement)">保存</button></details></div>';
+}
+function persistClockEnd(sessions,session,ms){
+  session.ended_at=new Date(ms).toISOString();session.end_clock_updated_at=new Date().toISOString();
+  if(!pS(sessions))return false;
+  if(session.date===toDay()){stopTimer();stopPostIntervalStopwatch();updateGlobalElapsed();}
+  return true;
+}
+function saveClockEndInput(panel){
+  var date=panel.getAttribute('data-date'),value=panel.querySelector('input').value;
+  var sessions=gS(),session=sessions.find(function(s){return s.date===date;});
+  if(!session||!/^\d{2}:\d{2}$/.test(value)){showToast('終了時刻を入力してください','info');return;}
+  var ms=new Date(date+'T'+value+':00').getTime(),start=trainingStartMs(session);
+  if(start>ms&&start-ms<60000)ms=start;
+  if(!Number.isFinite(ms)||ms<start||ms>Date.now()){showToast('開始以降で、現在までの時刻を指定してください','info');return;}
+  if(!persistClockEnd(sessions,session,ms))return;
+  if(activeScreenId()==='shist')openDailyDetail(date);
+  else if(activeScreenId()==='ssummary')showDailySummary();
+  else showToday();
+  showToast('終了時刻を保存しました','success');
 }
 function updateGlobalElapsed(){
-  var ms=todayTrainingStartMs(),chips=document.querySelectorAll('[data-elapsed-chip]');
+  var date=toDay();
+  if(S.clockViewDate&&S.clockViewDate!==date){
+    S.clockViewDate=date;
+    if(activeScreenId()==='sh')renderHome();
+    else if(activeScreenId()==='stoday')showToday();
+  }
+  S.clockViewDate=date;
+  var session=getTodSess(),ms=trainingStartMs(session),end=syncStamp(session&&session.ended_at);
+  var chips=document.querySelectorAll('[data-elapsed-chip]');
   for(var i=0;i<chips.length;i++){
-    if(ms){chips[i].textContent=elapsedText(ms);chips[i].classList.add('on');}
+    if(ms){chips[i].textContent=elapsedText(ms,end);chips[i].classList.add('on');}
     else{chips[i].textContent='未開始';chips[i].classList.remove('on');}
   }
-  if(ms)dbg('global elapsed updated='+elapsedText(ms));
+  var minutes=document.getElementById('home-clock-minutes');
+  if(minutes)minutes.textContent=ms?Math.max(0,Math.floor(((end||Date.now())-ms)/60000)):0;
 }
 function startGlobalElapsed(){
   if(S.globalElapsedIv)clearInterval(S.globalElapsedIv);
   ensureGlobalHeaderTools();updateGlobalElapsed();
   S.globalElapsedIv=setInterval(updateGlobalElapsed,10000);
-  dbg('global elapsed startedAt='+(todayTrainingStartMs()||'none'));
+  document.addEventListener('visibilitychange',updateGlobalElapsed);
 }
 
 // =====================================================
@@ -3501,14 +3556,14 @@ function renderHome(){
   var sess=getTodSess();
   var todayParts=[],todaySets=0,todayEx=0,elapsed=0;
   if(sess){
-    var seen={},startMs=todayTrainingStartMs();
+    var seen={},startMs=trainingStartMs(sess);
     for(var i=0;i<(sess.exercises||[]).length;i++){var hex=sess.exercises[i];if(!exerciseHasTrainingActivity(hex))continue;todayEx++;todaySets+=(hex.sets||[]).length;if(!seen[hex.part]){seen[hex.part]=1;todayParts.push(hex.part);}}
-    elapsed=startMs?Math.floor((Date.now()-startMs)/60000):0;
+    elapsed=startMs?Math.max(0,Math.floor(((syncStamp(sess.ended_at)||Date.now())-startMs)/60000)):0;
   }
   document.getElementById('h-sum').innerHTML='<div class="summary-row">'
     +'<div class="summary-stat"><div class="summary-num">'+todaySets+'</div><div class="summary-k">セット数</div></div>'
     +'<div class="summary-stat"><div class="summary-num">'+todayEx+'</div><div class="summary-k">種目数</div></div>'
-    +'<div class="summary-stat"><div class="summary-num">'+elapsed+'<small>分</small></div><div class="summary-k">経過時間</div></div></div>'
+    +'<div class="summary-stat"><div class="summary-num"><span id="home-clock-minutes">'+elapsed+'</span><small>分</small></div><div class="summary-k">経過時間</div></div></div>'+clockRow(sess)
     +'<div class="summary-parts">'+todayParts.map(function(part){return '<span class="summary-chip">'+esc(part)+'</span>';}).join('')+'</div>';
   var bw=document.getElementById('home-backup-warn');
   if(bw){var bd=backupDays(),never=bd>=999;bw.classList.toggle('on',bd>=7);bw.textContent=never?'まだバックアップがありません。設定からエクスポート推奨':'バックアップから'+bd+'日経っています。設定からエクスポート推奨';}
@@ -5038,6 +5093,7 @@ function renderPrevCardioRecord(part,name){
     +'<div class="hist-row-sub" style="padding:0 2px 10px;">開始すると上の初期値を準備画面へ入れます。距離・消費・心拍などの過去結果はコピーしません。</div></div>';
 }
 function previewEx(part,name){
+  if(!startSelectedMenuClock())return;
   if(isShinboriCardioMachine(part,name)){showMachineCardioForm(name,'menu');return;}
   S.pvPart=part;S.pvName=name;S.walkStartDraft=null;
   renderPrevRecord(part,name);
@@ -5648,6 +5704,7 @@ function deleteWalkRecord(ss,si,ei,from,ex){
 // =====================================================
 function isWalkingEx(part,name){if(isShinboriCardioMachine(part,name))return false;var n=String(name||'');return part==='有酸素'||n.indexOf('ウォーキング')>=0||n.indexOf('トレッドミル')>=0||n.indexOf('有酸素')>=0;}
 function selEx(part,name){
+  if(!startSelectedMenuClock())return;
   S.machineSetupDraft=null;
   if(isShinboriCardioMachine(part,name)){showMachineCardioForm(name,'menu');return;}
   S.onlyThisSet=false;
@@ -6872,7 +6929,11 @@ function endEx(){
 function addSamePart(){S.equipmentBrowsing=false;if(S.tIv||S.tAutoTo){if(!saveRest(true))return;stopTimer();}S.nextDraft=null;if(S.postActive)stopPostIntervalStopwatch();if(S.part){renderExList(S.part);show('sex');}else goHome();}
 function addOtherPart(){if(S.tIv||S.tAutoTo){if(!saveRest(true))return;stopTimer();}S.nextDraft=null;if(S.postActive)stopPostIntervalStopwatch();goHome();}
 function finishTraining(){if(!markTodayEnded())return;goHome();}
-function markTodayEnded(){var ss=gS(),td=toDay();for(var i=0;i<ss.length;i++)if(ss[i].date===td){ss[i].ended_at=new Date().toISOString();break;}return pS(ss);}
+function markTodayEnded(){
+  var sessions=gS(),session=getTodSess(sessions);
+  if(!session||syncStamp(session.ended_at)||(!trainingStartMs(session)&&!sessionHasTrainingActivity(session)))return true;
+  return persistClockEnd(sessions,session,Date.now());
+}
 function dailyMemo(date){date=date||toDay();var c=gCFG(),m=c.daily_memos||{},v=m[date];return typeof v==='object'?(v.memo||''):(v||'');}
 function saveDailySummaryMemo(){
   var c=gCFG();c.daily_memos=c.daily_memos||{};
@@ -7072,7 +7133,7 @@ function showDailySummary(){
   d.cardioMachines.forEach(function(ex){exHtml+=summaryLine(dispName(ex.part,ex.name),formatMachineCardio(ex));});
   var prHtml=d.prs.length?d.prs.map(function(p){return summaryLine(dispName(p.part,p.name),fmt(p.weight)+'kg'+(p.reps?' x '+p.reps:''));}).join(''):summaryLine('PR更新なし','-');
   var ins=coachDailyInsights(d),insHtml=ins.length?ins.map(function(t){return '<div class="coach-line">'+esc(t)+'</div>';}).join(''):'<div class="summary-line"><span>分析できる記録がありません</span><b>-</b></div>';
-  bd.innerHTML='<div style="padding:16px 16px 0"><div class="summary-card"><div class="summary-head"><div class="summary-ready">トレーニング終了</div><div class="summary-sub">'+esc(toDayDisp())+' 今日のまとめ</div></div></div></div>'
+  bd.innerHTML='<div style="padding:16px 16px 0"><div class="summary-card"><div class="summary-head"><div class="summary-ready">トレーニング終了</div><div class="summary-sub">'+esc(toDayDisp())+' 今日のまとめ</div></div></div></div>'+trainingClockPanel(getTodSess())
     +'<div class="summary-section"><div class="summary-title">'+esc(d.highlight.title)+'</div><div class="coach-line">'+esc(d.highlight.text)+'</div></div>'
     +'<div class="summary-grid2">'
     +'<div class="summary-box"><div class="k">筋トレ合計</div><div class="v">'+d.sets+'<small> set</small></div></div>'
@@ -7140,8 +7201,8 @@ function nc(){
 // =====================================================
 function showToday(){
   var bd=document.getElementById('today-bd'),s=getTodSess();bd.innerHTML='';
-  var activeRefs=sessionActivityExerciseRefs(s);
-  if(!s||!activeRefs.length){bd.innerHTML='<div style="padding:40px;text-align:center;color:var(--text2);">今日の記録はまだありません</div>';show('stoday');return;}
+  var activeRefs=sessionActivityExerciseRefs(s);bd.innerHTML=trainingClockPanel(s);
+  if(!s||!activeRefs.length){bd.innerHTML+='<div style="padding:40px;text-align:center;color:var(--text2);">今日の記録はまだありません</div>';show('stoday');return;}
   var parts=Object.create(null);
   for(var i=0;i<activeRefs.length;i++){
     var ex=activeRefs[i].ex,p=ex.part||'その他';if(!parts[p])parts[p]=[];parts[p].push(activeRefs[i]);
@@ -7464,7 +7525,7 @@ function openDailyDetail(date){
   dbg('openDailyDetail date='+date);S.histDate=date;var ss=gS(),si=-1,s=null;for(var i=0;i<ss.length;i++)if(ss[i].date===date){si=i;s=ss[i];break;}var bd=document.getElementById('hist-bd'),d=summaryDataForDate(date);
   dbg('calcDailyVolume date='+date+' volume='+(d.volume||0));
   var hrs=d.walking.hrs,avg=hrs.length?Math.round(hrs.reduce(function(a,b){return a+b;},0)/hrs.length):null,max=hrs.length?Math.max.apply(null,hrs):null;
-  bd.innerHTML=histTabs('daily')+'<div class="daily-detail-head"><button class="mini-btn" onclick="showHistDaily()">← 日別一覧</button><div class="daily-detail-title">'+esc(dateDisp(date))+'</div><div class="volume-big"><div class="k">総負荷</div><div class="v">'+fmtKg(d.volume||0)+'</div></div>'+(d.partialPlateSets?'<div class="daily-sub">初期負荷未確認の '+d.partialPlateSets+' セットは追加分のみ集計</div>':'')+'<button class="wide-btn red" style="margin-top:14px" onclick="deleteDayRecord(\''+escJS(date)+'\')">この日の全記録・メモを削除</button></div>'
+  bd.innerHTML=histTabs('daily')+'<div class="daily-detail-head"><button class="mini-btn" onclick="showHistDaily()">← 日別一覧</button><div class="daily-detail-title">'+esc(dateDisp(date))+'</div>'+trainingClockPanel(s)+'<div class="volume-big"><div class="k">総負荷</div><div class="v">'+fmtKg(d.volume||0)+'</div></div>'+(d.partialPlateSets?'<div class="daily-sub">初期負荷未確認の '+d.partialPlateSets+' セットは追加分のみ集計</div>':'')+'<button class="wide-btn red" style="margin-top:14px" onclick="deleteDayRecord(\''+escJS(date)+'\')">この日の全記録・メモを削除</button></div>'
     +'<div class="summary-grid2"><div class="summary-box"><div class="k">筋トレ</div><div class="v">'+d.sets+'<small>set</small></div></div><div class="summary-box"><div class="k">種目数</div><div class="v">'+d.exerciseCount+'</div></div><div class="summary-box"><div class="k">達成</div><div class="v">'+d.achieved+'</div></div><div class="summary-box"><div class="k">未達</div><div class="v">'+d.failed+'</div></div><div class="summary-box"><div class="k">歩行時間</div><div class="v">'+d.walking.min+'<small>分</small></div></div><div class="summary-box"><div class="k">距離</div><div class="v">'+fmt2(d.walking.km)+'<small>km</small></div></div></div>'
     +'<div class="summary-section"><div class="summary-title">部位別まとめ</div>'+dailyPartSummary(d)+'</div><div class="summary-section"><div class="summary-title">種目別詳細</div><div id="daily-ex-detail"></div></div>'
     +'<div class="summary-section"><div class="summary-title">ウォーキング</div>'+summaryLine('回数',d.walking.count+'回')+summaryLine('合計時間',d.walking.min+'分')+summaryLine('距離',fmt2(d.walking.km)+'km')+summaryLine('消費',d.walking.cal+'kcal')+summaryLine('心拍',hrs.length?'平均 '+avg+' / 最大 '+max:'未記録')+'</div>';
@@ -8074,7 +8135,13 @@ function mergeSessions(current,incoming,ctx){
   for(var j=0;j<(incoming||[]).length;j++){
     var s=incoming[j],idx=-1;for(var i=0;i<out.length;i++)if(out[i].date===s.date){idx=i;break;}
     if(idx<0){out.push(cloneData(s));if(ctx)ctx.add+=backupStats({sessions:[s]}).total;}
-    else{var c=out[idx];c.exercises=mergeExercises(c.exercises,s.exercises,ctx);if(syncStamp(s.updatedAt)>syncStamp(c.updatedAt))c.updatedAt=s.updatedAt;c.ended_at=c.ended_at||s.ended_at;}
+    else{var c=out[idx];c.exercises=mergeExercises(c.exercises,s.exercises,ctx);if(syncStamp(s.updatedAt)>syncStamp(c.updatedAt))c.updatedAt=s.updatedAt;
+      if(s.menu_started_at&&(!c.menu_started_at||syncStamp(s.menu_started_at)<syncStamp(c.menu_started_at))){
+        c.menu_started_at=s.menu_started_at;c.started_at=s.menu_started_at;
+      }
+      if(syncStamp(s.end_clock_updated_at)>syncStamp(c.end_clock_updated_at)){
+        c.ended_at=s.ended_at;c.end_clock_updated_at=s.end_clock_updated_at;
+      }else if(!c.ended_at)c.ended_at=s.ended_at;}
   }
   out.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));});return out;
 }
