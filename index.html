@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-4/KUJPnmdRivJRbtCKmFYAzz81KTUbC0e6u6yKebL2M='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-ZfThAG4rS+wZ45S577LSdw3C4ZIlL03bDVcE/kSCVA8='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1707,7 +1707,7 @@ html[data-gym=shinbori] #launch-splash.has-disc:not([hidden]) .launch-main{backg
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.44.0</div>
+    <div class="app-version">v3.45.0</div>
   </div>
   <button class="gym-switch" id="home-gym" type="button" aria-haspopup="dialog" aria-controls="gym-choice" onclick="openGymChoice()">
     <span><small>現在のジム</small><strong id="home-gym-name"></strong></span>
@@ -2134,7 +2134,7 @@ html[data-gym=shinbori] #launch-splash.has-disc:not([hidden]) .launch-main{backg
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
     <button type="button" class="mini-btn" onclick="showLaunchSplash()">起動演出をもう一度見る</button>
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.44.0</div></div></div>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.45.0</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -4802,6 +4802,36 @@ const V3={
   at:(a,d,t)=>V3.add(a,V3.mul(d,t))
 };
 // 既存の側面図は関節の向きだけを参照。前後・左右の広がりと接地点は立体用に解く。
+// 肩からの相対位置で握りの始点・終点を指定。弦の垂直二等分線上に回転中心を置く。
+// 寸法未確認の機種は実測値ではなく動作を示すための模式的な長さ。
+const leverPaths={
+  press:[[.105,-.035,.15],[.012,.025,.601],[0,-1,0]],
+  inclinePress:[[.154,.195,.194],[.053,.543,.245],[0,0,-1]],
+  benchMachine:[[.17,.172,.16],[.072,.59,.02],[0,0,-1]],
+  decline:[[.17,.16,.12],[.09,.55,.224],[0,0,-1]],
+  overhead:[[.19,.105,.113],[.047,.593,.081],[0,0,-1]],
+  overheadStand:[[.164,.094,.235],[.106,.55,.247],[0,0,1]],
+  row:[[.022,-.076,.601],[.06,-.176,.16],[0,-1,0]],
+  lowRow:[[.04,-.316,.494],[.056,-.211,.175],[0,-1,0]],
+  highRow:[[.13,.35,.46],[.075,-.125,.215],[0,0,1]],
+  rotaryPull:[[.195,.558,.152],[.127,-.033,.203],[0,0,-1]],
+  supportedRow:[[.056,-.561,.196],[.062,-.264,.04],[0,0,-1]],
+  tRow:[[.04,-.595,.072],[.04,-.312,-.06],[0,0,-1]],
+  pushSeat:[[.082,-.262,.158],[.082,-.59,.082],[0,0,-1]]
+};
+function leverArc(k,shoulder,sign,t){
+  const {add,sub,mul,unit,at,cross}=V3;
+  const [start,end,hint]=leverPaths[k].map(([x,y,z])=>[sign*x,y,z]);
+  const chord=sub(end,start),axis=unit(chord),half=Math.hypot(...chord)/2;
+  const normal=unit(cross(axis,cross(hint,axis))),radius=.79;
+  const pivot=at(add(shoulder,mul(add(start,end),.5)),normal,Math.sqrt(radius*radius-half*half));
+  const angle=(2*t-1)*Math.asin(half/radius);
+  return {pivot,point:at(at(pivot,axis,radius*Math.sin(angle)),normal,-radius*Math.cos(angle))};
+}
+function shinRoller(key,limb){
+  const {at,sub,unit}=V3,axis=unit(sub(limb.foot,limb.joint));
+  return at(at(limb.joint,axis,.323),[0,axis[2],-axis[1]],key==='legextend' ? .109:key==='prone' ? .109:-.109);
+}
 function extendedPose(k,t){
   const {add,sub,unit,mul,at,cross}=V3,{sin,cos}=Math,has=(...keys)=>keys.includes(k);
   const spec=EXERCISE_MOTIONS[k],p=spec.cycle?t:exerciseMotionPose(spec,t);
@@ -4820,11 +4850,19 @@ function extendedPose(k,t){
   if(k==='prone')up=[0,-.06,-.998];
   if(deep)hip=add([0,.09,0],add(mul(dir(8,6),.43),mul(dir(6,4),.445)));
   if(k==='lunge')hip[2]+=.405;
+  // ハックは背当てごと斜めに移動。肩パッド式は足を固定して上下。
+  if(k==='hack'){up=[0,.81,-.58643];hip=[0,.80-.41*t,-.51+.297*t];}
+  if(k==='padSquat'){up=[0,1,0];hip=[0,.944-.392*t,-.095];}
+  if(k==='deadlift'){
+    const bend=1.08*(1-t)+.038;
+    up=[0,cos(bend),sin(bend)];
+    hip=[0,.581+.369*t,.059-.54*up[2]];
+  }
   if(k==='legpress')hip=[0,.53,-.17];
   if(k==='bridge')hip=at([0,.61,-.39],up,-.54);
   if(k==='backExt')hip=[0,.92,0];
   if(k==='kneelCrunch')hip=[0,.5,-.08];
-  if(k==='calf')hip[1]+=.108*t;
+  if(k==='calf')hip[1]+=.092*t;
   if(k==='shrug')hip[1]=.95;
   if(k==='flag')hip=at([0,.55,-.54],up,-.54);
   if(hang)hip=[0,1.04+(k==='legraise'?0:.45*t),-.06];
@@ -4845,6 +4883,7 @@ function extendedPose(k,t){
     const leg=add(hip,[sign*.098,0,0]),shoulder=at(shoulders,right,.204*sign);
     let foot=[sign*.155,.09,seat ? .34:0],joint,elbow,wrist;
     const c=sign*cos(phase),s=sign*sin(phase);
+    if(k==='bridge')foot=[sign*.182,.09,.565];
     if(hipPad){
       const a=.105+1.05*(k==='hipAbduct'?t:1-t);
       joint=add(leg,[sign*.445*sin(a),-.025,.445*cos(a)]);foot=add(joint,[0,-.43,.06]);
@@ -4857,8 +4896,8 @@ function extendedPose(k,t){
     }else if(cardio){
       if(bike)foot=add(k==='bike'?[0,.407,.06]:[0,.53,.233],[sign*.138,.164*s,.164*c]);
       if(k==='walk')foot=[sign*.107,.096+.159*Math.max(0,-s),.303*c];
-      if(k==='cross')foot=[sign*.157,.24+.056*s,.29*c];
-    }else if(k==='calf')foot[1]+=.108*t;
+      if(k==='cross')foot=[sign*.157,.246+.049*s,.274*c];
+    }else if(k==='calf')foot[1]+=.092*t;
     else if(k==='lunge')foot=[sign*.15,sign===1 ? .09:.5,sign===1 ? .405:-.60];
     else if(k==='benchDip')foot=[sign*.15,.09,.59];
     else if(k==='kneelCrunch'){joint=[sign*.13,.091,.11];foot=[sign*.13,.095,-.32];}
@@ -4872,14 +4911,23 @@ function extendedPose(k,t){
     if(!joint)[joint,foot]=solve(leg,foot,[sign*.08,.3,1],.44);
     const reach=(b,h=[sign*.46,-1,-.66])=>{[elbow,wrist]=solve(shoulder,b,h);};
     const local=(x,y,z)=>at(at(at(shoulder,right,sign*x),up,y),front,z);
-    if(hipPad)reach(local(.07,-.49,.1));else if(has('fly','rearFly','cableFly')){
+    let pivot;
+    if(leverPaths[k]){
+      const lever=leverArc(k,shoulder,sign,t);
+      pivot=lever.pivot;
+      reach(lever.point,has('press','inclinePress','decline','benchMachine','overhead','overheadStand')?[sign,-.68,-.45]:[sign*.32,-.55,-1]);
+    }else if(k==='curl'){
+      elbow=local(.026,-.231,.213);
+      const angle=-.626+1.96*t;
+      wrist=add(elbow,[0,.317*sin(angle),.317*cos(angle)]);
+    }else if(hipPad)reach(local(.07,-.49,.1));else if(has('fly','rearFly','cableFly')){
       const a=.13+1.66*(k==='rearFly'?t:1-t);
       elbow=add(shoulder,[sign*.307*sin(a),-.061,.307*cos(a)]);
       wrist=add(elbow,[sign*.31*sin(a-.79),-.012,.31*cos(a-.79)]);
     }else if(k==='facepull')reach(local(-.105+.218*t,.065+.085*t,.61-.56*t),[sign,0,-.1]);
     else if(hang)reach([sign*(k==='legraise' ? .26:.345),2.185,.013],[sign,-.55,.32]);
     else if(dip)reach([sign*.29,k==='benchDip' ? .575:1.1,k==='benchDip'?-.24:.014],[sign*.36,0,-1]);
-    else if(has('pull','rotaryPull'))reach(local(.205-.025*t,.584-.59*t,.133),[sign,-1,-.2]);
+    else if(k==='pull')reach(local(.193,.564-.59*t,.166),[sign,-1,-.23]);
     else if(has('overhead','overheadStand','bellPress','smithPress','barPress','arnoldSeat','arnoldStand')){
       const arn=k.startsWith('arnold'),bar=has('smithPress','barPress');
       reach(local(arn?-.07+.144*t+.175*sin(Math.PI*t):bar ? .138:.201-.15*t,.09+.497*t,arn ? .285-.23*t:bar ? .159:.101),[sign*(arn ? .25+1.1*t:1),-1,-.1]);
@@ -4901,12 +4949,19 @@ function extendedPose(k,t){
       const a=-.56*c;elbow=local(.02,-.31*cos(a),.31*sin(a));
       wrist=add(elbow,[0,-.306*cos(a+.62),.306*sin(a+.62)]);
     }else if(bike)reach(k==='bike'?[sign*.23,1.286,.487]:[sign*.26,.575,-.22]);
-    else if(k==='cross')reach([sign*.225,1.433,.376-.239*c]);
-    else if(k==='bentRow'&&sign===-1)reach([-.147,.505,.55]);
+    else if(k==='cross')reach([sign*.225,1.433,.367-.218*c]);
+    else if(k==='bentRow'&&sign===-1)reach([-.174,.502,.55]);
     else if(k==='seatedExtension')reach([sign*.056,shoulders[1]+.21+.39*t,-.39+.15*t],[sign*.32,1,0]);
     else if(k==='flag')reach([sign*.164,.52,-.92],[sign,-.5,0]);
-    else if(k==='shrug')reach(local(.054,-.62,.08));
-    else if(has('deadlift','trainerLift'))reach([sign*.259,shoulder[1]-.62,.16]);
+
+    else if(k==='deadlift')reach([sign*.259,shoulder[1]-.63,.09]);
+    else if(has('trainerLift','trainerSquat','shrug')){
+      // 器具の回転円と肩から届く円の交点を握る。
+      const d=Math.hypot(shoulder[1]-.135,shoulder[2]+.89);
+      const dy=(shoulder[1]-.135)/d,dz=(shoulder[2]+.89)/d;
+      const u=(1.16**2-.621**2+d*d)/(2*d),v=Math.sqrt(Math.max(0,1.16**2-u*u));
+      reach([sign*.303,.135+dy*u-dz*v,-.89+dz*u+dy*v]);
+    }
     else if(has('padSquat','vSquat','hack','lunge'))reach(local(.086,.024,.128));
     else if(has('incline','inclineBells','inclinePress','benchMachine','decline')){
       reach(add(shoulder,[sign*(.166-.07*t),.177+.414*t,.187-.14*t]),[sign,-.81,.49]);
@@ -4915,7 +4970,7 @@ function extendedPose(k,t){
       elbow=at(shoulder,a,.315);wrist=at(elbow,b,.317);
       if(has('press','cablePress','highPress','lowPress'))reach(add(wrist,[sign*.086*(1-t),0,0]),[sign,-.62,-.42]);
     }else throw Error('未定義の立体動作 '+k);
-    return {leg,joint,foot,shoulder,elbow,wrist,sign};
+    return {leg,joint,foot,shoulder,elbow,wrist,sign,pivot};
   });
   const focus=hang?1.19:has('flag','cableExtension','pull','dip','assistDip','smithPress','overhead','bellPress','rotaryPull','arnoldSeat','kneelCrunch','pullStraight')?1.01:has('overheadStand','barPress','arnoldStand')?1.1:lying||legPress ? .666:seat ? .838:.95;
   return {hip,head,up,front,right,limbs,shoulders,seat,lying,hang,dip,focus,cardio};
@@ -5047,25 +5102,34 @@ function paintForm(host,key,t,yaw,trail){
       link([x,y,z-d],[x,y,z+d],.157,dark,0,'tube',.055);
       for(const end of [-1,1])stand([x,y,z+end*d*.78]);
     }
-    if(has('press','overhead','smithPress','bellPress','arnoldSeat','recumbent','legpress','horizontalLegpress','backMachine')){
+    if(has('press','overhead','smithPress','bellPress','arnoldSeat','recumbent','legpress','horizontalLegpress','backMachine','legextend','legcurl','hipAbduct','hipAdduct')){
       const a=at(hip,front,-.167);link(a,at(a,up,.593),.146,dark,0,'tube',.051);stand(a);
     }
-    if(has('highRow','lowRow','supportedRow','rearFly','backExt','tRow'))pad(at(at(hip,up,key==='backExt' ? .02:.383),front,.176),.302);
+    if(has('highRow','lowRow','supportedRow','rearFly','tRow'))pad(at(at(hip,up,.383),front,.176),.302);
+    if(key==='backExt')pad([0,.789,.072],.35);
     if(has('incline','lyingExtension','smithPress','barPress','deadlift'))load(grip,X,true);
     if(key==='bridge'){load(at(hip,front,.153),X,true);pad([0,.419,-.393],.85);}
     if(hang){bar(grip,1.16);for(const sign of [-1,1])stand([sign*.561,grip[1],grip[2]]);}
     if(has('assistHang','assistDip'))pad(add(limbs[1].joint,[-.098,-.131,0]));
     if(has('legpress','horizontalLegpress')){
-      const a=limbs[1].foot;bar([0,a[1]-.024,a[2]+.115],.67,.115,dark);
-      for(const sign of [-1,1])beam([sign*.33,.19,-.228],[sign*.33,key==='legpress'?1.37:.62,1.014]);
+      const a=limbs[1].foot,angle=key==='legpress' ? .72:.09,rail=[0,Math.sin(angle),Math.cos(angle)],plate=at([0,a[1],a[2]],rail,.094);
+      const face=[0,rail[2],-rail[1]];
+      for(let i=-2;i<=2;i++)bar(at(plate,face,.078*i),.67,.045,dark);
+      for(const sign of [-1,1]){
+        const origin=[sign*.352,hip[1],hip[2]];
+        stand(at(origin,rail,.29));beam(at(origin,rail,.29),at(origin,rail,1.1));bar(add(plate,[sign*.352,0,0]),.062,.072,metal);
+      }
     }
     if(has('legcurl','legextend','prone')){
-      const a=at(limbs[1].foot,unit(sub(limbs[1].joint,limbs[1].foot)),.11);
-      bar([0,a[1]+(key==='prone' ? .11:0),a[2]+(key==='legextend' ? .083:-.084)],.56,.066,dark);
-      beam([.269,a[1],a[2]],[.269,limbs[1].joint[1],limbs[1].joint[2]]);
+      const a=shinRoller(key,limbs[1]),axis=[.282,...limbs[1].joint.slice(1)];
+      bar([0,a[1],a[2]],.594,.06,dark);
+      beam(axis,[.282,a[1],a[2]]);bar(axis,.065,.048,accent);
+      stand(axis);
+      if(key==='legcurl')bar([0,.612,.129],.453,.053,dark);
     }
+    if(key==='pull')bar([0,.617,.116],.48,.055,dark);
     if(has('pull','pullStraight','cableRow','facepull','kneelCrunch','cableExtension')){
-      const a=key==='pull'?[0,1.978,.15]:[0,key==='cableRow' ? .446:key==='cableExtension' ? .115:1.756,key==='cableExtension'?-.81:.899];
+      const a=key==='pull'?[0,1.935,-.024]:[0,key==='cableRow' ? .446:key==='cableExtension' ? .115:1.756,key==='cableExtension'?-.81:.899];
       if(key==='pull'){stand([0,a[1],-.63]);beam([0,a[1],-.63],a);}else stand(a);
       bar(a,.08,.063,suit);cable(a,grip);bar(grip,Math.abs(hand[0])*2+.148);
     }
@@ -5074,10 +5138,10 @@ function paintForm(host,key,t,yaw,trail){
       bar([0,1.17,.61],.738,.07,suit);
     }
     if(has('bike','recumbent')){
-      const axle=key==='bike'?[0,.407,.06]:[0,.53,.233];stand(axle);bar(axle,.11,.208,dark);
+      const axle=key==='bike'?[0,.321,.06]:[0,.444,.233];stand(axle);bar(axle,.11,.208,dark);
       beam(axle,at(hip,Y,-.16));if(key==='bike'){stand(grip);bar(grip);}
     }
-    for(const {sign,foot,joint,wrist,shoulder,elbow} of limbs){
+    for(const {sign,foot,joint,wrist,shoulder,elbow,pivot,leg} of limbs){
       if(has('bike','recumbent','cross')){
         const pedal=add(foot,[0,-.086,0]);bar(pedal,.134,.026);
         if(key==='cross'){
@@ -5095,26 +5159,52 @@ function paintForm(host,key,t,yaw,trail){
       }
       if(dip&&key!=='benchDip'){stand(wrist);link(at(wrist,Z,-.27),at(wrist,Z,.3),.025,metal);}
       if(has('hipAbduct','hipAdduct')){
-        const a=add(joint,[sign*(key==='hipAbduct' ? .114:-.095),0,0]);collar(a,Y,.055,.25,dark);beam(a,at(hip,Y,-.181));
+        const thigh=unit(sub(joint,leg)),ax=at(leg,Y,-.21);
+        const a=at(joint,[thigh[2],0,-thigh[0]],sign*(key==='hipAbduct' ? .114:-.095));
+        collar(a,Y,.055,.25,dark);beam(at(a,Y,-.117),ax);
       }
       if(has('standingLateral','seatedLateral')){
-        const a=add(elbow,[sign*.055,-.062,0]);collar(a,Z,.055,.199,dark);beam(a,at(shoulder,Z,-.176));
+        const arm=unit(sub(elbow,shoulder));
+        const a=at(at(shoulder,arm,.259),[-arm[1]*sign,arm[0]*sign,0],-.105);
+        const pivot=at(shoulder,Z,-.173);
+        collar(a,Z,.053,.199,dark);beam(at(a,Z,-.10),pivot);stand(pivot);bar(pivot,.065,.04,accent);
       }
       if(has('padSquat','hack','vSquat')){
         const a=at(shoulder,Y,.091);collar(a,Z,.055,.33,dark);
-        beam(at(a,Z,-.149),[sign*.34,.146,-.51]);beam(a,wrist);
+        if(key==='vSquat'){
+          const base=[sign*.34,.146,-.51],mid=mul(add(base,a),.5),d=sub(a,base);
+          const hinge=at(mid,unit(cross(X,d)),Math.sqrt(Math.max(0,.82**2-Math.hypot(...d)**2/4)));
+          beam(base,hinge);beam(hinge,a);bar(hinge,.09,.055,dark);
+        }else{
+          const along=key==='hack'?[0,-.41,.297]:[0,-.392,0];
+          const start=at(at(a,Z,-.191),along,-t);
+          beam(at(start,along,-.22),at(start,along,1.62));stand(at(start,along,1.62));
+          beam(at(a,Z,-.191),a);
+          if(key==='hack')link(at(hip,front,-.165),at(shoulders,front,-.165),.153,dark,0,'tube',.05);
+        }
+        beam(a,wrist);
       }
       if(has('trainerLift','trainerSquat','shrug')){
-        const a=add(wrist,[sign*.184,0,0]);bar(wrist,.43);beam(a,[a[0],.08,-.534]);bar(a,.081,.147,suit);
+        const a=add(wrist,[sign*.184,0,0]),ax=[a[0],.135,-.89];
+        bar(wrist,.43);stand(ax);beam(a,ax);bar(a,.081,.147,suit);
       }
-      if(has('curl','frontCurl','isoExtension'))pad(at(elbow,Y,-.129),.21);
-      if(has('press','inclinePress','decline','benchMachine','fly','rearFly','row','highRow','lowRow','supportedRow','tRow','rotaryPull','overhead','overheadStand','pushSeat','curl','frontCurl','isoExtension')){
-        const z=has('row','highRow','lowRow','supportedRow','tRow','rearFly','rotaryPull') ? .729:-.677;
-        const pivot=[sign*.552,has('highRow','rotaryPull','overhead','fly','rearFly')?1.68:.344,z];
-        stand(pivot);const tip=add(wrist,[sign*.105,0,0]);
-        beam(pivot,tip);bar(wrist,.248);bar(pivot,.105,.097,dark);
+      if(pivot){
+        const off=[sign*.16,0,0],axle=add(pivot,off);
+        stand(axle);beam(axle,add(wrist,off));bar(add(wrist,mul(off,.5)),.242);bar(axle,.098,.058,dark);
+      }
+      if(has('curl','frontCurl','isoExtension')){
+        pad(at(elbow,Y,-.129),.21);
+        const offset=key==='curl'?[sign*.09,0,0]:[0,0,-.094];
+        const ax=add(elbow,offset);
+        beam(ax,add(wrist,offset));beam(add(wrist,offset),wrist);bar(ax,.053,.04,accent);
+      }
+      if(has('fly','rearFly')){
+        const top=at(shoulder,Y,.474),handle=[wrist[0],top[1],wrist[2]];
+        const post=[0,top[1],key==='fly'?-.62:.32];
+        stand(post);beam(post,top);beam(top,handle);beam(handle,wrist);bar(top,.081,.05,dark);
       }
       if(has('torso','machineCrunch'))bar(at(shoulder,front,.132),.236,.044,dark);
+      if(key==='torso')collar(add(joint,[-sign*.086,0,0]),Y,.046,.214,dark);
       if(key==='smithPress')stand([sign*.562,1.89,grip[2]]);
     }
   }
@@ -5149,8 +5239,10 @@ function paintForm(host,key,t,yaw,trail){
     link(joint,foot,.068,suit,0,'limb');
     collar(at(foot,Y,.014),Y,.044,.10,ink);
     if(foot[1]<.115)blob([foot[0],.005,foot[2]+.062],.109,.006,.191,'#0c1014');
-    blob([foot[0],foot[1]-.05,foot[2]+.066],.067,.04,.146,metal);
-    blob([foot[0],foot[1]-.024,foot[2]+.053],.067,.052,.133,dark);
+    const tilt=key==='calf'?Math.asin(.092*t/.177):has('legpress','horizontalLegpress')?(key==='legpress'?-.85:-1.46):0;
+    const shoe=[0,-Math.sin(tilt),Math.cos(tilt)],sole=at(at(foot,shoe,.066),Y,-.05);
+    blob(sole,.067,.146,.04,metal,0,shoe);
+    blob(at(sole,Y,.026),.067,.133,.052,dark,0,shoe);
     blob(shoulder,.084,.089,.089,delts||raise&&(key==='raise'||sign===1)?accent:suit,raise||delts?2:0);
     link(shoulder,elbow,.069,skin,0,'limb');
     if(!legs&&!core&&!back&&!chest&&!delts&&!raise&&!squat&&key!=='calf'&&(!kick||sign===1)){
