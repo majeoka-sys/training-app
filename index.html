@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-vw8HGgtpyi6hupZztYAwzMVR4P7jgSe3DdBBiBBsUeg='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-4/KUJPnmdRivJRbtCKmFYAzz81KTUbC0e6u6yKebL2M='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1707,7 +1707,7 @@ html[data-gym=shinbori] #launch-splash.has-disc:not([hidden]) .launch-main{backg
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.43.0</div>
+    <div class="app-version">v3.44.0</div>
   </div>
   <button class="gym-switch" id="home-gym" type="button" aria-haspopup="dialog" aria-controls="gym-choice" onclick="openGymChoice()">
     <span><small>現在のジム</small><strong id="home-gym-name"></strong></span>
@@ -2134,7 +2134,7 @@ html[data-gym=shinbori] #launch-splash.has-disc:not([hidden]) .launch-main{backg
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
     <button type="button" class="mini-btn" onclick="showLaunchSplash()">起動演出をもう一度見る</button>
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.43.0</div></div></div>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.44.0</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -3330,7 +3330,8 @@ var S={part:null,ex:null,sess:null,exE:null,
 // =====================================================
 // 起動画面と種目プレビューは同じ描画面を使う。非対応時は既存のCSSとSVGで表示。
 var studio3D=null,launchFrame=null;
-const formKeys=['bench','benchBells','standingCurl','bellCurl','hammerCurl','cableCurl','pushdown','kickback','raise','cableRaise','squat'];
+function hasForm(key){return Object.prototype.hasOwnProperty.call(EXERCISE_MOTIONS,key);}
+const originalForms=['bench','benchBells','standingCurl','bellCurl','hammerCurl','cableCurl','pushdown','kickback','raise','cableRaise','squat'];
 function studioTint(){
   var gym=gymMenu();
   return gym==='shinbori'?'#d4ff00':gym==='other'?'#56ebce':'#65baff';
@@ -4800,7 +4801,135 @@ const V3={
   cross:([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],
   at:(a,d,t)=>V3.add(a,V3.mul(d,t))
 };
+// 既存の側面図は関節の向きだけを参照。前後・左右の広がりと接地点は立体用に解く。
+function extendedPose(k,t){
+  const {add,sub,unit,mul,at,cross}=V3,{sin,cos}=Math,has=(...keys)=>keys.includes(k);
+  const spec=EXERCISE_MOTIONS[k],p=spec.cycle?t:exerciseMotionPose(spec,t);
+  const cardio=spec.cycle,bike=has('bike','recumbent'),hang=has('hang','assistHang','legraise'),dip=has('dip','assistDip','benchDip');
+  const legPress=has('legpress','horizontalLegpress'),hipPad=has('hipAbduct','hipAdduct');
+  const lying=has('incline','inclineBells','decline','inclinePress','benchMachine','lyingExtension','crunch','flag','prone');
+  const seat=has('press','pull','rotaryPull','row','overhead','curl','legextend','legcurl','horizontalLegpress','frontCurl','fly','machineCrunch','pushSeat','rearFly','seatedExtension','isoExtension','cableRow','highRow','lowRow','backMachine','seatedLateral','bellPress','smithPress','arnoldSeat','torso')||hipPad;
+  const deep=has('trainerSquat','padSquat','vSquat','hack','trainerLift','deadlift','lunge','tRow','supportedRow','bentRow');
+  const side=Array.isArray(p)&&!spec.top&&!spec.front;
+  const dir=(a,b)=>unit([0,p[a+1]-p[b+1],p[b]-p[a]]);
+  const phase=2*Math.PI*t;
+  let up=side?dir(4,2):[0,1,0],right=[1,0,0],hip=[0,seat ? .55:.955,seat?-.19:0];
+  if(k==='sideBend'){up=[sin(.42*t),cos(.42*t),0];right=[up[1],-up[0],0];}
+  if(k==='torso')right=[cos(t*.88),0,-sin(t*.88)];
+  if(lying)hip=[0,k==='decline' ? .8:k==='prone' ? .76:.56,k==='prone'?0:.215];
+  if(k==='prone')up=[0,-.06,-.998];
+  if(deep)hip=add([0,.09,0],add(mul(dir(8,6),.43),mul(dir(6,4),.445)));
+  if(k==='lunge')hip[2]+=.405;
+  if(k==='legpress')hip=[0,.53,-.17];
+  if(k==='bridge')hip=at([0,.61,-.39],up,-.54);
+  if(k==='backExt')hip=[0,.92,0];
+  if(k==='kneelCrunch')hip=[0,.5,-.08];
+  if(k==='calf')hip[1]+=.108*t;
+  if(k==='shrug')hip[1]=.95;
+  if(k==='flag')hip=at([0,.55,-.54],up,-.54);
+  if(hang)hip=[0,1.04+(k==='legraise'?0:.45*t),-.06];
+  if(dip)hip=[0,(k==='benchDip' ? .61:1.17)-.26*t,-.09];
+  if(cardio){
+    hip=k==='recumbent'?[0,.59,-.385]:k==='bike'?[0,.94,-.15]:k==='cross'?[0,1.045,0]:[0,.89+.03*sin(phase)**2,0];
+    const lean=k==='recumbent'?-.33:k==='bike' ? .37:.04;
+    up=[0,cos(lean),sin(lean)];
+  }
+  const front=unit(cross(right,up)),shoulders=at(hip,up,.54+(k==='shrug' ? .073*t:0)),head=at(at(shoulders,up,.205),front,.02);
+  // 2本の骨を一定長に保つ。曲がる側は運動面の補助ベクトルで指定。
+  function solve(a,b,hint,len=.317){
+    const axis=unit(sub(b,a)),d=Math.min(Math.hypot(...sub(b,a)),2*len-.0001);
+    const normal=unit(cross(axis,cross(hint,axis)));
+    return [at(at(a,axis,d/2),normal,Math.sqrt(len*len-d*d/4)),at(a,axis,d)];
+  }
+  const limbs=[-1,1].map(sign=>{
+    const leg=add(hip,[sign*.098,0,0]),shoulder=at(shoulders,right,.204*sign);
+    let foot=[sign*.155,.09,seat ? .34:0],joint,elbow,wrist;
+    const c=sign*cos(phase),s=sign*sin(phase);
+    if(hipPad){
+      const a=.105+1.05*(k==='hipAbduct'?t:1-t);
+      joint=add(leg,[sign*.445*sin(a),-.025,.445*cos(a)]);foot=add(joint,[0,-.43,.06]);
+    }else if(legPress){
+      const a=k==='legpress' ? .72:.09;
+      foot=add(leg,[sign*.067,(.46+.4*t)*sin(a),(.46+.4*t)*cos(a)]);
+    }else if(has('legextend','legcurl','prone')){
+      joint=add(leg,[0,k==='prone'?-.064:-.03,.44]);
+      foot=at(joint,dir(6,8),.43);
+    }else if(cardio){
+      if(bike)foot=add(k==='bike'?[0,.407,.06]:[0,.53,.233],[sign*.138,.164*s,.164*c]);
+      if(k==='walk')foot=[sign*.107,.096+.159*Math.max(0,-s),.303*c];
+      if(k==='cross')foot=[sign*.157,.24+.056*s,.29*c];
+    }else if(k==='calf')foot[1]+=.108*t;
+    else if(k==='lunge')foot=[sign*.15,sign===1 ? .09:.5,sign===1 ? .405:-.60];
+    else if(k==='benchDip')foot=[sign*.15,.09,.59];
+    else if(k==='kneelCrunch'){joint=[sign*.13,.091,.11];foot=[sign*.13,.095,-.32];}
+    else if(has('crunch','flag','backExt','dip','assistDip','legraise')){
+      joint=at(leg,dir(4,6),.445);foot=at(joint,dir(6,8),.43);
+    }else if(hang){
+      joint=add(leg,[0,-.436,.08]);foot=add(joint,[0,k==='assistHang' ? .042:-.32,-(k==='assistHang' ? .42:.29)]);
+    }else if(lying)foot=[sign*.245,.09,.74];
+    else if(k==='bentRow'&&sign===-1){joint=[-.145,.492,-.03];foot=[-.145,.48,-.457];}
+    else if(k==='cableRow')foot=[sign*.152,.19,.56];
+    if(!joint)[joint,foot]=solve(leg,foot,[sign*.08,.3,1],.44);
+    const reach=(b,h=[sign*.46,-1,-.66])=>{[elbow,wrist]=solve(shoulder,b,h);};
+    const local=(x,y,z)=>at(at(at(shoulder,right,sign*x),up,y),front,z);
+    if(hipPad)reach(local(.07,-.49,.1));else if(has('fly','rearFly','cableFly')){
+      const a=.13+1.66*(k==='rearFly'?t:1-t);
+      elbow=add(shoulder,[sign*.307*sin(a),-.061,.307*cos(a)]);
+      wrist=add(elbow,[sign*.31*sin(a-.79),-.012,.31*cos(a-.79)]);
+    }else if(k==='facepull')reach(local(-.105+.218*t,.065+.085*t,.61-.56*t),[sign,0,-.1]);
+    else if(hang)reach([sign*(k==='legraise' ? .26:.345),2.185,.013],[sign,-.55,.32]);
+    else if(dip)reach([sign*.29,k==='benchDip' ? .575:1.1,k==='benchDip'?-.24:.014],[sign*.36,0,-1]);
+    else if(has('pull','rotaryPull'))reach(local(.205-.025*t,.584-.59*t,.133),[sign,-1,-.2]);
+    else if(has('overhead','overheadStand','bellPress','smithPress','barPress','arnoldSeat','arnoldStand')){
+      const arn=k.startsWith('arnold'),bar=has('smithPress','barPress');
+      reach(local(arn?-.07+.144*t+.175*sin(Math.PI*t):bar ? .138:.201-.15*t,.09+.497*t,arn ? .285-.23*t:bar ? .159:.101),[sign*(arn ? .25+1.1*t:1),-1,-.1]);
+    }else if(has('standingLateral','seatedLateral')){
+      const a=.32+1.21*t;
+      elbow=local(.314*sin(a),-.314*cos(a),.02);
+      wrist=add(elbow,[sign*.168*cos(a),.168*sin(a),.268]);
+    }else if(k==='behindRaise'){
+      const a=.112+(sign>0?1.407*t:0);
+      elbow=local(.298*sin(a),-.298*cos(a),-.105);
+      wrist=add(elbow,[sign*.302*sin(a),-.302*cos(a),-.09]);
+    }else if(has('frontCurl','isoExtension')){
+      const a=k==='frontCurl'?-1.02+2.88*t:2.22-2.13*t;
+      elbow=local(.287,k==='frontCurl'?-.124:0,.097);
+      wrist=add(elbow,[sign*.276*cos(a),.276*sin(a),.152]);
+    }else if(k==='torso'||k==='sideBend'){
+      elbow=local(.05,-.31,.029);wrist=k==='torso'?local(.01,-.022,.167):local(.039,-.624,.066);
+    }else if(k==='walk'){
+      const a=-.56*c;elbow=local(.02,-.31*cos(a),.31*sin(a));
+      wrist=add(elbow,[0,-.306*cos(a+.62),.306*sin(a+.62)]);
+    }else if(bike)reach(k==='bike'?[sign*.23,1.286,.487]:[sign*.26,.575,-.22]);
+    else if(k==='cross')reach([sign*.225,1.433,.376-.239*c]);
+    else if(k==='bentRow'&&sign===-1)reach([-.147,.505,.55]);
+    else if(k==='seatedExtension')reach([sign*.056,shoulders[1]+.21+.39*t,-.39+.15*t],[sign*.32,1,0]);
+    else if(k==='flag')reach([sign*.164,.52,-.92],[sign,-.5,0]);
+    else if(k==='shrug')reach(local(.054,-.62,.08));
+    else if(has('deadlift','trainerLift'))reach([sign*.259,shoulder[1]-.62,.16]);
+    else if(has('padSquat','vSquat','hack','lunge'))reach(local(.086,.024,.128));
+    else if(has('incline','inclineBells','inclinePress','benchMachine','decline')){
+      reach(add(shoulder,[sign*(.166-.07*t),.177+.414*t,.187-.14*t]),[sign,-.81,.49]);
+    }else if(side){
+      const a=dir(2,10),b=dir(10,12);
+      elbow=at(shoulder,a,.315);wrist=at(elbow,b,.317);
+      if(has('press','cablePress','highPress','lowPress'))reach(add(wrist,[sign*.086*(1-t),0,0]),[sign,-.62,-.42]);
+    }else throw Error('未定義の立体動作 '+k);
+    return {leg,joint,foot,shoulder,elbow,wrist,sign};
+  });
+  const focus=hang?1.19:has('flag','cableExtension','pull','dip','assistDip','smithPress','overhead','bellPress','rotaryPull','arnoldSeat','kneelCrunch','pullStraight')?1.01:has('overheadStand','barPress','arnoldStand')?1.1:lying||legPress ? .666:seat ? .838:.95;
+  return {hip,head,up,front,right,limbs,shoulders,seat,lying,hang,dip,focus,cardio};
+}
+function tracePoint(key,t){
+  const pose=formPose(key,t),l=pose.limbs[1];
+  if(['hipAbduct','hipAdduct'].includes(key))return l.joint;
+  if(['legextend','legcurl','prone','legpress','horizontalLegpress','legraise','flag','walk','bike','recumbent','cross'].includes(key))return l.foot;
+  if(pose.hang||pose.dip||['machineCrunch','crunch','kneelCrunch','backMachine','backExt','sideBend','torso','calf','lunge','hack','vSquat','padSquat'].includes(key))return l.shoulder;
+  return V3.add(l.wrist,[key==='squat' ? .24:.075,0,0]);
+}
+
 function formPose(key,t){
+  if(!originalForms.includes(key))return extendedPose(key,t);
   const {add,sub,mul,unit,at,cross}=V3,cos=Math.cos,sin=Math.sin;
   const supine=key==='bench'||key==='benchBells',kick=key==='kickback',squat=key==='squat';
   const lean=supine?-Math.PI/2:kick ? .97:squat ? .06+.53*t:0;
@@ -4852,12 +4981,18 @@ function paintForm(host,key,t,yaw,trail){
   const gl=getStudio();
   if(!gl)return false;
   const {add,sub,mul,at,cross,unit}=V3;
-  const {up,front,hip,head,shoulders,limbs,supine}=formPose(key,t);
+  const pose=formPose(key,t),{up,front,hip,head,shoulders,limbs,supine}=pose;
+  const extra=!!pose.right,has=(...names)=>names.includes(key);
+  const chest=supine||has('benchMachine','incline','inclineBells','decline','press','inclinePress','fly','cableFly','cablePress','highPress','lowPress','dip');
+  const delts=has('overhead','overheadStand','bellPress','barPress','smithPress','arnoldSeat','arnoldStand','behindRaise','standingLateral','seatedLateral','rearFly','facepull');
+  const back=has('row','cableRow','tRow','highRow','lowRow','supportedRow','bentRow','hang','assistHang','pull','rotaryPull','pullStraight','backExt','backMachine','shrug');
+  const core=has('legraise','sideBend','torso','flag','crunch','machineCrunch','kneelCrunch');
+  const legs=pose.cardio||has('legpress','horizontalLegpress','legcurl','legextend','prone','hipAdduct','hipAbduct','deadlift','trainerLift','trainerSquat','hack','vSquat','padSquat','bridge','lunge');
   const kick=key==='kickback',squat=key==='squat',raise=key==='raise'||key==='cableRaise',push=key==='pushdown';
-  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],bodyAxes=[...X,...mul(front,-1),...up];
+  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],bodyAxes=[...(pose.right||X),...mul(front,-1),...up];
   const metal='#8b99a6',dark='#232933',suit='#384553',skin='#a4b1c0',ink='#10171e',accent=studioTint();
-  const pitch=supine ? .39:.155,focus=supine?[0,.525,0]:[0,kick ? .773:.936,kick ? .12:0];
-  if(!gl.frame(host,focus,Math.max(supine?2.07:kick?1.94:2.23,(supine||squat||key==='standingCurl'?2.41:2.06)*host.clientHeight/host.clientWidth),yaw,pitch))return false;
+  const pitch=pose.lying||EXERCISE_MOTIONS[key].top ? .42:supine ? .39:.155,focus=extra?[0,pose.focus,0]:supine?[0,.525,0]:[0,kick ? .773:.936,kick ? .12:0];
+  if(!gl.frame(host,focus,Math.max(extra?Math.max(2.29,pose.focus*2+.46):supine?2.07:kick?1.94:2.23,(extra||supine||squat||key==='standingCurl'?2.41:2.06)*host.clientHeight/host.clientWidth),yaw,pitch))return false;
   function axes(axis){
     const z=unit(axis),x=unit(cross(Math.abs(z[1])>.96?Z:Y,z)),y=cross(z,x);
     return [...x,...y,...z];
@@ -4888,6 +5023,101 @@ function paintForm(host,key,t,yaw,trail){
   const floor=supine?1.05:kick||key==='cableRaise' ? .96:.87;
   collar([0,-.033,0],Y,floor,.045,'#232c34');
   gl.draw('edge',[0,-.009,0],axes(Y),[floor,floor,.002],'#465463');
+  const hand=limbs[1].wrist,grip=[0,hand[1],hand[2]];
+  if(extra){
+    const {seat,lying,hang,dip}=pose;
+    const bar=(p,len=.65,r=.02,color=metal)=>collar(p,X,r,len,color,1);
+    const beam=(a,b)=>link(a,b,.028,metal,1);
+    function stand(p){
+      const base=[p[0],.032,p[2]];
+      beam(base,p);bar(base,.34,.028,suit);
+    }
+    function pad(p,width=.38){stand(p);bar(p,width,.081,dark);}
+    const cable=(a,b)=>link(a,b,.006,'#e2e6e7');
+    if(seat||has('bike','recumbent'))pad(add(hip,[0,-.156,0]),seat ? .385:.235);
+    if(lying&&!has('prone','crunch','flag')){
+      const back=at(hip,front,-.168);
+      link(back,at(back,up,.86),.142,dark,0,'tube',.054);
+      stand(back);stand(at(back,up,.716));
+    }
+    if(has('crunch','flag','prone','bentRow','benchDip','lunge')){
+      const y=key==='prone' ? .55:key==='benchDip' ? .494:key==='lunge' ? .33:.386;
+      const z=key==='benchDip'?-.47:key==='lunge'?-.64:key==='bentRow' ? .07:-.116;
+      const x=key==='bentRow'?-.15:0,d=has('lunge','benchDip') ? .237:.744;
+      link([x,y,z-d],[x,y,z+d],.157,dark,0,'tube',.055);
+      for(const end of [-1,1])stand([x,y,z+end*d*.78]);
+    }
+    if(has('press','overhead','smithPress','bellPress','arnoldSeat','recumbent','legpress','horizontalLegpress','backMachine')){
+      const a=at(hip,front,-.167);link(a,at(a,up,.593),.146,dark,0,'tube',.051);stand(a);
+    }
+    if(has('highRow','lowRow','supportedRow','rearFly','backExt','tRow'))pad(at(at(hip,up,key==='backExt' ? .02:.383),front,.176),.302);
+    if(has('incline','lyingExtension','smithPress','barPress','deadlift'))load(grip,X,true);
+    if(key==='bridge'){load(at(hip,front,.153),X,true);pad([0,.419,-.393],.85);}
+    if(hang){bar(grip,1.16);for(const sign of [-1,1])stand([sign*.561,grip[1],grip[2]]);}
+    if(has('assistHang','assistDip'))pad(add(limbs[1].joint,[-.098,-.131,0]));
+    if(has('legpress','horizontalLegpress')){
+      const a=limbs[1].foot;bar([0,a[1]-.024,a[2]+.115],.67,.115,dark);
+      for(const sign of [-1,1])beam([sign*.33,.19,-.228],[sign*.33,key==='legpress'?1.37:.62,1.014]);
+    }
+    if(has('legcurl','legextend','prone')){
+      const a=at(limbs[1].foot,unit(sub(limbs[1].joint,limbs[1].foot)),.11);
+      bar([0,a[1]+(key==='prone' ? .11:0),a[2]+(key==='legextend' ? .083:-.084)],.56,.066,dark);
+      beam([.269,a[1],a[2]],[.269,limbs[1].joint[1],limbs[1].joint[2]]);
+    }
+    if(has('pull','pullStraight','cableRow','facepull','kneelCrunch','cableExtension')){
+      const a=key==='pull'?[0,1.978,.15]:[0,key==='cableRow' ? .446:key==='cableExtension' ? .115:1.756,key==='cableExtension'?-.81:.899];
+      if(key==='pull'){stand([0,a[1],-.63]);beam([0,a[1],-.63],a);}else stand(a);
+      bar(a,.08,.063,suit);cable(a,grip);bar(grip,Math.abs(hand[0])*2+.148);
+    }
+    if(key==='walk'){
+      for(const x of [-.35,.35]){beam([x,0,-.81],[x,0,.81]);beam([x,.02,.67],[x,1.17,.61]);}
+      bar([0,1.17,.61],.738,.07,suit);
+    }
+    if(has('bike','recumbent')){
+      const axle=key==='bike'?[0,.407,.06]:[0,.53,.233];stand(axle);bar(axle,.11,.208,dark);
+      beam(axle,at(hip,Y,-.16));if(key==='bike'){stand(grip);bar(grip);}
+    }
+    for(const {sign,foot,joint,wrist,shoulder,elbow} of limbs){
+      if(has('bike','recumbent','cross')){
+        const pedal=add(foot,[0,-.086,0]);bar(pedal,.134,.026);
+        if(key==='cross'){
+          const pivot=[foot[0],pedal[1],wrist[2]];
+          beam(add(pedal,[0,0,-.41]),pivot);beam(pivot,wrist);
+        }else beam(pedal,[foot[0],key==='bike' ? .321:.444,key==='bike' ? .06:.233]);
+      }
+      if(has('inclineBells','bellPress','arnoldSeat','arnoldStand')||key==='bentRow'&&sign===1){
+        const a=key.startsWith('arnold')?Math.PI*t:0;
+        load(wrist,[Math.cos(a),0,sign*Math.sin(a)],false);
+      }
+      if(has('cableFly','highPress','lowPress','cablePress')||key==='behindRaise'&&sign===1){
+        const a=key==='behindRaise'?[-.84,.15,-.239]:[sign*.888,key==='lowPress' ? .14:key==='highPress'?1.92:1.34,-.639];
+        stand(a);bar(a,.092,.05,suit);cable(a,wrist);bar(wrist,.136);
+      }
+      if(dip&&key!=='benchDip'){stand(wrist);link(at(wrist,Z,-.27),at(wrist,Z,.3),.025,metal);}
+      if(has('hipAbduct','hipAdduct')){
+        const a=add(joint,[sign*(key==='hipAbduct' ? .114:-.095),0,0]);collar(a,Y,.055,.25,dark);beam(a,at(hip,Y,-.181));
+      }
+      if(has('standingLateral','seatedLateral')){
+        const a=add(elbow,[sign*.055,-.062,0]);collar(a,Z,.055,.199,dark);beam(a,at(shoulder,Z,-.176));
+      }
+      if(has('padSquat','hack','vSquat')){
+        const a=at(shoulder,Y,.091);collar(a,Z,.055,.33,dark);
+        beam(at(a,Z,-.149),[sign*.34,.146,-.51]);beam(a,wrist);
+      }
+      if(has('trainerLift','trainerSquat','shrug')){
+        const a=add(wrist,[sign*.184,0,0]);bar(wrist,.43);beam(a,[a[0],.08,-.534]);bar(a,.081,.147,suit);
+      }
+      if(has('curl','frontCurl','isoExtension'))pad(at(elbow,Y,-.129),.21);
+      if(has('press','inclinePress','decline','benchMachine','fly','rearFly','row','highRow','lowRow','supportedRow','tRow','rotaryPull','overhead','overheadStand','pushSeat','curl','frontCurl','isoExtension')){
+        const z=has('row','highRow','lowRow','supportedRow','tRow','rearFly','rotaryPull') ? .729:-.677;
+        const pivot=[sign*.552,has('highRow','rotaryPull','overhead','fly','rearFly')?1.68:.344,z];
+        stand(pivot);const tip=add(wrist,[sign*.105,0,0]);
+        beam(pivot,tip);bar(wrist,.248);bar(pivot,.105,.097,dark);
+      }
+      if(has('torso','machineCrunch'))bar(at(shoulder,front,.132),.236,.044,dark);
+      if(key==='smithPress')stand([sign*.562,1.89,grip[2]]);
+    }
+  }
   if(supine){
     link([0,.38,-.83],[0,.38,.38],.159,dark,0,'tube',.066);
     for(const z of [-.65,.29]){
@@ -4907,19 +5137,24 @@ function paintForm(host,key,t,yaw,trail){
   for(const {sign,foot,leg,joint,shoulder,elbow,wrist} of limbs){
     const thigh=unit(sub(joint,leg)),arm=unit(sub(elbow,shoulder)),lower=unit(sub(wrist,elbow));
     const pec=at(at(shoulders,up,-.061),front,.084);
-    gl.draw('ball',add(pec,[sign*.089,0,0]),bodyAxes,[.108,.044,.082],supine?accent:'#475969',supine?2:0);
+    gl.draw('ball',at(pec,pose.right||X,sign*.089),bodyAxes,[.108,.044,.082],chest?accent:'#475969',chest?2:0);
+    if(back||core){
+      const center=at(at(hip,up,back ? .37:.265),front,back?-.096:.094);
+      gl.draw('ball',at(center,pose.right,sign*(back ? .09:.054)),bodyAxes,[back ? .09:.055,.042,.148],accent,2);
+    }
+    if(key==='calf')blob(at(foot,unit(sub(joint,foot)),.266),.07,.125,.071,accent,2);
     link(leg,joint,.102,dark,0,'limb');
-    link(leg,at(leg,thigh,.249),.105,squat?accent:'#28303a',squat?2:0,'tube',.108);
+    link(leg,at(leg,thigh,.249),.105,squat||legs?accent:'#28303a',squat||legs?2:0,'tube',.108);
     blob(joint,.066,.069,.066,suit);
     link(joint,foot,.068,suit,0,'limb');
     collar(at(foot,Y,.014),Y,.044,.10,ink);
-    blob([foot[0],.005,foot[2]+.062],.109,.006,.191,'#0c1014');
-    blob([foot[0],.04,foot[2]+.066],.067,.04,.146,metal);
-    blob([foot[0],.066,foot[2]+.053],.067,.052,.133,dark);
-    blob(shoulder,.084,.089,.089,raise&&(key==='raise'||sign===1)?accent:suit,raise?2:0);
+    if(foot[1]<.115)blob([foot[0],.005,foot[2]+.062],.109,.006,.191,'#0c1014');
+    blob([foot[0],foot[1]-.05,foot[2]+.066],.067,.04,.146,metal);
+    blob([foot[0],foot[1]-.024,foot[2]+.053],.067,.052,.133,dark);
+    blob(shoulder,.084,.089,.089,delts||raise&&(key==='raise'||sign===1)?accent:suit,raise||delts?2:0);
     link(shoulder,elbow,.069,skin,0,'limb');
-    if(!raise&&!squat&&!supine&&(!kick||sign===1)){
-      const dir=kick?Y:push?mul(Z,-1):Z;
+    if(!legs&&!core&&!back&&!chest&&!delts&&!raise&&!squat&&key!=='calf'&&(!kick||sign===1)){
+      const dir=kick?Y:push||has('assistDip','benchDip','pushSeat','isoExtension','lyingExtension','seatedExtension','cableExtension')?mul(Z,-1):Z;
       const mid=at(at(shoulder,arm,.161),dir,.039);
       blob(mid,.049,.119,.047,accent,2,arm);
     }
@@ -4932,7 +5167,7 @@ function paintForm(host,key,t,yaw,trail){
       load(wrist,axis,false);
     }
   }
-  const hand=limbs[1].wrist,grip=[0,hand[1],hand[2]];
+
   if(key==='bench'||squat||key==='standingCurl')load(grip,X,true);
   if(kick||key==='cableRaise'||push||key==='cableCurl'){
     const lateral=key==='cableRaise',base=lateral?[-.837,.053,.244]:[kick ? .25:0,.053,kick ? .85:.784];
@@ -4953,7 +5188,7 @@ function paintForm(host,key,t,yaw,trail){
   return true;
 }
 function orbitControls(key){
-  const supported=formKeys.includes(key);
+  const supported=hasForm(key);
   return '<div class="orbit-tools">'+(supported?'<button type="button" aria-pressed="false" class="orbit-toggle" onclick="switchOrbit(this)">3Dで見る</button>':'')
     +'<button type="button" class="orbit-speed" aria-pressed="false" onclick="motionRate(this)">ゆっくり 0.5倍</button></div>'
     +(supported?'<div class="orbit-panel" hidden><div class="orbit-stage"><span>指で左右に回転</span><b>開始姿勢</b></div>'
@@ -4974,7 +5209,7 @@ function closeOrbit(player){
   player.orbit=null;
   const guide=player.guide,toggle=guide.querySelector('.orbit-toggle');
   guide.querySelector('.orbit-panel').hidden=true;
-  guide.classList.remove('in-orbit');
+  guide.classList.remove('in-orbit');guide.querySelector('p').textContent=player.spec.cue;
   toggle.textContent='3Dで見る';toggle.setAttribute('aria-pressed','false');
   player.caption=guide.querySelector('figcaption');
   guide.querySelector('.em-intro small').hidden=false;
@@ -5006,10 +5241,8 @@ function switchOrbit(el){
   guide.querySelector('.em-intro small').hidden=true;
   el.setAttribute('aria-pressed','true');el.textContent='平面図に戻る';
   const key=guide.dataset.motion;
-  const points=Array.from({length:17},(_,i)=>{
-    const hand=formPose(key,i/16).limbs[1].wrist;
-    return V3.add(hand,[key==='squat' ? .24 : .075,0,0]);
-  });
+  guide.querySelector('p').textContent=player.spec.cue.replace(/^上から見た図。/,'');
+  const points=Array.from({length:17},(_,i)=>tracePoint(key,i/16));
   const orbit=player.orbit={stage,angle:0,points,path:panel.querySelector('.orbit-path')};
   const old=player.caption.textContent;player.caption=stage.querySelector('b');player.caption.textContent=old;
   stage.onpointerdown=function(e){
@@ -5599,13 +5832,34 @@ function trainerGuideHtml(profile){
 function changeTrainerDemo(select){
   var name='フルボディートレーナー（プレートロード・新堀）';
   var selected=select.value==='saved'?displayedMuscleProfile('足',name,getPref('足',name)):TRAINER_DEMOS[Number(select.value)];
+  const root=select.closest('.exercise-guide').querySelector('.trainer-demo'),was3D=root.querySelector('.in-orbit');
+  stopExerciseMotion();root.innerHTML=guideContents(selected||TRAINER_DEMOS[0]);
+  const toggle=root.querySelector('.orbit-toggle');if(was3D&&toggle)switchOrbit(toggle);
+}
+// 未指定の種目を推測で結び付けず、既存の見本からその場で試せるようにする。
+function formLibrary(part){
+  const seen=new Set(),options=[];
+  for(const group of [part,...PARTS.filter(p=>p!==part)]){
+    for(const [id,profile] of EXERCISE_MUSCLE_PROFILES){
+      if(!id.startsWith(group+'|')||!profile.motion||seen.has(profile.motion))continue;
+      seen.add(profile.motion);
+      options.push('<option value="'+esc(id)+'">'+esc(group+' ／ '+defaultExerciseLabel(group,id.slice(group.length+1)))+'</option>');
+    }
+  }
+  return '<label class="trainer-choices">参考の3D見本（今回のみ）<select class="graph-select" onchange="sampleForm(this)"><option value="">近い動きを選択</option>'+options.join('')+'</select></label><div class="sample-form"></div>';
+}
+function sampleForm(select){
   stopExerciseMotion();
-  select.closest('.exercise-guide').querySelector('.trainer-demo').innerHTML=guideContents(selected||TRAINER_DEMOS[0]);
+  const root=select.closest('.exercise-guide').querySelector('.sample-form');
+  const example=EXERCISE_MUSCLE_PROFILES.get(select.value);
+  root.innerHTML=example&&example.motion?guideContents(example):'';
+  const button=root.querySelector('.orbit-toggle');
+  if(button)switchOrbit(button);
 }
 function exerciseGuideHtml(part,name){
   var profile=displayedMuscleProfile(part,name,getPref(part,name));
   if(part==='足'&&name==='フルボディートレーナー（プレートロード・新堀）')return trainerGuideHtml(profile);
-  return '<section class="exercise-guide">'+guideContents(profile)+'</section>';
+  return '<section class="exercise-guide">'+guideContents(profile)+(profile&&profile.motion?'':formLibrary(part))+'</section>';
 }
 function guideContents(profile){
   if(!profile)return '<h3>使う筋肉</h3><p class="guide-note">動作が未指定です。種目一覧の「編集」で、筋肉図・動きの参考にする種目を選べます。</p>';
@@ -5761,14 +6015,19 @@ function addExCard(list,ex,part,isDone,sessions){
     +(machineCardio?'':'<div class="ex-chip"><div class="ex-k">休憩目安</div><div class="ex-v">'+secLbl(intSec)+'</div></div>')
     +'</div></div><div class="ex-arr">›</div><button class="ex-edit" onclick="event.stopPropagation();openEdit(\''+escJS(part)+'\',\''+escJS(ex.name)+'\')">編集</button>';
   var kind=card.querySelector('.equipment-kind'),label=card.querySelector('.ex-n');
-  if(kind&&profile&&formKeys.includes(profile.motion)){
+  if(kind&&(profile&&hasForm(profile.motion)||ex.name==='フルボディートレーナー（プレートロード・新堀）')){
     var shortcut=document.createElement('button');
     shortcut.type='button';shortcut.className='studio-shortcut';shortcut.textContent='3D見本';
     shortcut.setAttribute('aria-label',dispName(part,ex.name)+'の3D見本を開く');
     shortcut.onclick=function(event){
       event.stopPropagation();previewEx(part,ex.name);
-      if(activeScreenId()!=='sprev')return;
-      const toggle=document.querySelector('#pv-guide .orbit-toggle');
+      let target='#pv-guide';
+      if(S.recType==='machine_cardio'){
+        const details=document.querySelector('#rec-body .cardio-guide');
+        if(!details)return;
+        details.open=true;target='#rec-body';
+      }else if(activeScreenId()!=='sprev')return;
+      const toggle=document.querySelector(target+' .orbit-toggle');
       if(!toggle)return;
       switchOrbit(toggle);
       toggle.closest('.em-guide').scrollIntoView({block:'start'});
