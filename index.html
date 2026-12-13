@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-tHH/VbJXPI7UPH+cCNCu5q50hdLYBeWtKKnV6D2zPXE='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-0zcJjjuc1XOHh+xoHaba05ZkEX8CPPLAbp3xbpME6x4='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1640,7 +1640,7 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.42.0</div>
+    <div class="app-version">v3.42.1</div>
   </div>
   <button class="gym-switch" id="home-gym" type="button" aria-haspopup="dialog" aria-controls="gym-choice" onclick="openGymChoice()">
     <span><small>現在のジム</small><strong id="home-gym-name"></strong></span>
@@ -1872,6 +1872,7 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
     <section class="setup-card" id="workout-setup" aria-labelledby="setup-heading" hidden>
       <div class="setup-heading"><h3 id="setup-heading">マシン設定</h3><span id="workout-setup-status"></span></div>
       <div id="workout-setup-fields" oninput="updateMachineSetupDraft()"></div>
+      <div id="volume-hint" class="field-note" aria-live="polite" hidden></div>
     </section>
     <div class="set-scope" id="set-scope">
       <button type="button" class="mini-btn" id="set-only" aria-pressed="false" onclick="toggleSetOnly()">このセットだけ</button>
@@ -2065,7 +2066,7 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
     <div class="hdr-title">設定</div><div class="hdr-r"></div>
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.42.0</div></div></div>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.42.1</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -2262,7 +2263,7 @@ var SHINBORI_FIELD_LABELS={
   seat:'シートの高さ',back:'背中のパッド',thigh:'太もも押さえ',ankle:'足首側のローラー',pad:'パッドの位置',start:'開始位置',
   grip:'グリップの位置・向き',foot:'足の位置・幅',footrest:'足台の位置',handle:'使用ハンドル',chest:'胸当ての位置',
   support:'バー受けの高さ',safety:'セーフティの位置',benchBack:'ベンチの背もたれ',benchSeat:'ベンチの座面',direction:'体の向き',
-  pulleyLeft:'左の滑車の高さ',pulleyRight:'右の滑車の高さ',execution:'動かし方',side:'使用側',attachment:'取っ手の種類',station:'使用した台',
+  pulleyLeft:'左の滑車の高さ',pulleyRight:'右の滑車の高さ',execution:'動かし方',cableCount:'両手同時のケーブル',side:'使用側',attachment:'取っ手の種類',station:'使用した台',
   angle:'傾斜の目盛',arm:'アームの開始位置',bar:'使用バー',motion:'動作・種目',saddle:'サドルの高さ',seatDistance:'座席の前後位置'
 };
 // 数字はkg・度へ変換しない。現物の目盛や本人の目印をそのまま保存する。
@@ -2299,7 +2300,8 @@ var SHINBORI_FACILITY_FIELDS={
 function shinboriSetupFields(part,name){
   var facilities=shinboriEquipmentNames(part,name),keys=new Set();
   facilities.forEach(function(facility){(SHINBORI_FACILITY_FIELDS[facility]||[]).forEach(function(key){keys.add(key);});});
-  if(facilities.some(function(f){return f==='デュアルアジャスタブルプーリー'||f.includes('ラテラルレイズ');}))keys.add('execution');
+  if(facilities.some(function(f){return f==='デュアルアジャスタブルプーリー'||f==='ダンベル'||f.includes('ラテラルレイズ');}))keys.add('execution');
+  if(facilities.includes('デュアルアジャスタブルプーリー'))keys.add('cableCount');
   if(facilities.indexOf('スミスマシン')>=0&&name.indexOf('スクワット')<0){keys.add('benchBack');keys.add('benchSeat');}
   return Array.from(keys,function(key){
     var field={key:key,label:SHINBORI_FIELD_LABELS[key]};
@@ -2806,7 +2808,7 @@ function weightEntryNote(part,name){
     dumbbell_each:'片手で持つダンベル1個の重量を入力します。DRAXの参考配列は1〜10 kgが1 kg刻み、12〜50 kgが2 kg刻みです。',
     added:'自重のみは0 kg。加重するときは体重を含めず、持つ・装着する重りの合計を入力します。',
     assistance:'補助に使うピンの表示値です。数値を大きくすると動きが軽くなります。補助重量は負荷のPR・総重量に加算しません。',
-    cable_side:'片側のピンの表示値を入力します。左右2本を使う場合も倍にしません。',
+    cable_side:'片側のピンの表示値を入力します。両手同時なら、マシン設定でケーブルの本数を選べます。',
     stack:'使用するピンの表示値をkgで入力します。'};
   return basis?(notes[basis]+(mayRegisterWeightLevels(part,name)?' 種目編集で実機の目盛を登録できます。':'')):'';
 }
@@ -2980,7 +2982,18 @@ function renderPlateLoad(){
   var load=plateRecordLoad({weight_basis:'plate_total',weight_kg:S.w,machine_start_kg:kg});
   el.textContent=load===null?'初期負荷未確認 · 追加プレートのみ記録':'記録上の合計負荷 '+fmt(load)+' kg（初期 '+fmt(kg)+(info.model?'［メーカー参考］':'')+' ＋ 追加 '+fmt(S.w)+'）';
 }
+function renderVolumeHint(){
+  var label=document.getElementById('volume-hint'),draft=S.machineSetupDraft;
+  label.hidden=true;
+  if(!draft||draft.name!==S.ex||draft.part!==S.part)return;
+  var st={weight_basis:shinboriWeightBasis(S.part,S.ex),machineSetup:draft.values,exercise:S.ex,
+    original_name:S.origEx,variation:S.vari,weight_kg:S.w,reps:S.r};
+  if(volumeFactor(st)!==2)return;
+  label.textContent='達成時の総負荷　'+fmt(S.w)+'kg × '+S.r+'回 × 2（左右） = '+fmtKg(calcSetVolume(st));
+  label.hidden=false;
+}
 function renderWeightEntryNote(){
+  renderVolumeHint();
   renderPlateSpecification(S.part,S.ex);
   renderPlateLoad();
   var el=document.getElementById('weight-entry-note');if(!el)return;
@@ -2988,8 +3001,13 @@ function renderWeightEntryNote(){
   if(shinboriWeightBasis(S.part,S.ex)==='plate_total')note='左右に載せたプレートだけを入力します。プレートなしは 0 kg です。';
   var recent=(S.exE&&S.exE.sets||[]).concat(S.scopePrevious||[]);
   if(note&&recent.some(function(st){return !st.weight_basis;}))note+=' 基準未記録の過去セットは保存時の数値で表示します。';
-  if(shinboriWeightBasis(S.part,S.ex)==='cable_side'||String(S.ex).includes('ラテラルレイズ')){
-    note+=' 片手ずつなら左右各10回で「10回」を1セット。動かし方はマシン設定で選べます。';
+  if(S.machineSetupDraft&&shinboriSetupFields(S.part,S.ex).some(function(f){return f.key==='execution';})){
+    var setup=S.machineSetupDraft.values,basis=shinboriWeightBasis(S.part,S.ex);
+    var factor=volumeFactor({weight_basis:basis,machineSetup:setup,exercise:S.ex,original_name:S.origEx,variation:S.vari});
+    if(basis==='plate_total')note+=' 左右合計のため、総負荷も2倍にしません。';
+    else if(factor===2)note+=' 左右各10回なら「10回」で1セット。総負荷だけ左右分で × 2。';
+    else if(setup.execution==='両手同時'&&basis==='cable_side')note+=' 総負荷は1本分です。左右独立なら「左右2本」を選択。';
+    else if(!setup.execution)note+=' 左右各10回なら「10回」で1セット。マシン設定の「片手ずつ」で総負荷を2倍にします。';
   }
   el.textContent=note;el.hidden=!note;
 }
@@ -6637,7 +6655,8 @@ function executionButtons(field,current){
   value.value=typeof current==='string'?current:'';
   var options=document.createElement('div');options.className='execution-options';
   options.setAttribute('role','group');options.setAttribute('aria-label',field.label);
-  ['両手同時','片手ずつ（左右各）','左のみ','右のみ'].forEach(function(mode){
+  var choices=field.key==='cableCount'?['共用1本','左右2本']:['両手同時','片手ずつ（左右各）','左のみ','右のみ'];
+  choices.forEach(function(mode){
     var button=document.createElement('button');button.type='button';button.textContent=mode;
     button.setAttribute('aria-pressed',String(value.value===mode));
     button.onclick=function(){
@@ -6658,8 +6677,15 @@ function renderMachineSetupFields(container,part,name,values){
   var grid=document.createElement('div');grid.className='machine-fields';
   var fields=shinboriSetupFields(part,name);
   fields.forEach(function(field){
-    if(field.key==='execution'){
-      grid.appendChild(executionButtons(field,values&&values.execution));
+    if(field.key==='execution'||field.key==='cableCount'){
+      var buttons=executionButtons(field,values&&values[field.key]);
+      grid.appendChild(buttons);
+      if(field.key==='cableCount'){
+        var mode=grid.querySelector('[data-setup-key="execution"]');
+        function syncCount(){buttons.style.display=mode&&mode.value==='両手同時'?'':'none';}
+        if(mode)mode.addEventListener('input',syncCount);
+        syncCount();
+      }
       return;
     }
     var label=document.createElement('label');label.className='machine-field';
@@ -6693,10 +6719,11 @@ function formatMachineSetup(part,name,values){
   if(!values||typeof values!=='object')return '';
   var fields=shinboriSetupFields(part,name);
   if(values.execution||values.pulleyLeft||values.pulleyRight||values.attachment){
-    ['side','pulleyLeft','pulleyRight','attachment','execution'].forEach(function(key){
+    ['side','pulleyLeft','pulleyRight','attachment','execution','cableCount'].forEach(function(key){
       if(values[key]&&!fields.some(function(f){return f.key===key;}))fields.push({key:key,label:SHINBORI_FIELD_LABELS[key]});
     });
   }
+  if(values.execution!=='両手同時')fields=fields.filter(function(f){return f.key!=='cableCount';});
   return fields.concat([{key:'positionNote',label:'その他の調整位置'}]).map(function(field){
     var value=values[field.key];
     return (typeof value==='string'&&value.trim()||typeof value==='number')?field.label+' '+String(value):'';
@@ -6737,12 +6764,13 @@ function renderWorkoutMachineSetup(){
 function updateMachineSetupDraft(){
   if(!S.machineSetupDraft)return;
   S.machineSetupDraft.dirty=true;S.machineSetupDraft.values=readMachineSetupFields('workout-setup-fields');
-  if(shinboriSmith(S.part,S.ex))renderWeightEntryNote();
+  if(shinboriSmith(S.part,S.ex)||shinboriSetupFields(S.part,S.ex).some(function(f){return f.key==='execution';}))renderWeightEntryNote();
   document.getElementById('workout-setup-status').textContent='このセットの設定';
 }
 function attachWorkoutMachineSetup(set){
   if(S.machineSetupDraft&&S.machineSetupDraft.part===S.part&&S.machineSetupDraft.name===S.ex&&gymMenu()==='shinbori'){
     set.machineSetup=readMachineSetupFields('workout-setup-fields');
+    if(set.machineSetup.execution!=='両手同時')delete set.machineSetup.cableCount;
   }
 }
 function renderSet(){
@@ -6806,6 +6834,7 @@ function currentExerciseRef(){
   return null;
 }
 function updateSetPreview(){
+  renderVolumeHint();
   renderPlateLoad();
   var pc=document.getElementById('prev-compare');
   if(pc&&S.exE)pc.innerHTML=prevSetCompareHtml(S.part,S.ex,(S.exE.sets||[]).length+1,S.w,S.r);
@@ -7521,17 +7550,10 @@ function coachDailyWeightTrend(entry,date,sessions){
   if(!consistent)return '';
   return dispName(entry.part,entry.name)+'は4回のトレーニングで同じ設定の'+fmt(w)+' kg × '+coachPlanReps(reference)+'回を達成。'+coachWeightChoice(entry.part,entry.name,w,true).text;
 }
-function partVolumeForDate(date,part){
-  var ss=gS(),v=0;
-  for(var i=0;i<ss.length;i++){
-    if(ss[i].date!==date)continue;
-    for(var j=0;j<(ss[i].exercises||[]).length;j++){
-      var ex=ss[i].exercises[j];if(ex.part!==part)continue;
-      for(var k=0;k<(ex.sets||[]).length;k++)v+=calcSetVolume(ex.sets[k]);
-    }
-  }
-  return v;
+function summaryPartVolume(d,part){
+  return Object.values(d.exercises).reduce(function(total,e){return total+(e.part===part?e.volume:0);},0);
 }
+function partVolumeForDate(date,part){return summaryPartVolume(summaryDataForDate(date),part);}
 function prevPartDate(part,date){
   var ss=gS(),best='';
   for(var i=0;i<ss.length;i++){
@@ -7944,7 +7966,7 @@ function summaryDataForDate(date,snapshot,legacyByDate){
     d.partSets[part]=(d.partSets[part]||0)+sets.length;
     var nm=historyName(ex)||'種目',e=summaryExercise(d,part,nm);
     for(var j=0;j<sets.length;j++){
-      var st=sets[j],w=summarySetWeight(st),r=summaryMaxReps(summarySetReps(st)),vol=calcSetVolume(st);
+      var st=sets[j],w=summarySetWeight(st),r=summaryMaxReps(summarySetReps(st)),vol=calcSetVolume(st,ex);
       d.sets++;e.sets++;d.volume=(d.volume||0)+vol;e.volume+=vol;
       if(st.weight_basis==='plate_total'){
         if(plateRecordLoad(st)===null)d.partialPlateSets=(d.partialPlateSets||0)+1;
@@ -7955,7 +7977,7 @@ function summaryDataForDate(date,snapshot,legacyByDate){
     }
   }
   var legacy=legacyByDate?(legacyByDate[date]||[]):legacyRowsForDate(date);
-  legacy=legacy.filter(function(h){return !exs.some(function(ex){return ex.part===h.p&&(ex.parent_name||ex.name)===h.e&&(ex.sets||[]).length;});});
+  legacy=uniqueLegacyRows(legacy,exs);
   for(var li=0;li<legacy.length;li++){
     var h=legacy[li],part=h.p||'',nm=String(h.e||'種目'),cnt=legacySetCount(h),vol=legacyVolume(h),w=summaryNumber(h.w);
     if(!isStrengthPart(part))continue;
@@ -7968,10 +7990,34 @@ function summaryDataForDate(date,snapshot,legacyByDate){
   d.walking.inclines=uniqArr(d.walking.inclines);d.walking.speeds=uniqArr(d.walking.speeds);
   return d;
 }
-function calcSetVolume(st){
-  if(!st||st.weight_basis==='assistance'||isAssistWeight(st.part,st.exercise))return 0;
+// 保存当時の情報だけで左右を判定する。現在のジムや前回設定は過去の集計に使わない。
+function volumeFactor(st,ex){
+  var basis=st.weight_basis,setup=st.machineSetup||{},mode=String(setup.execution||'').trim();
+  if(['bar_total','plate_total','assistance','added'].includes(basis))return 1;
+  var side=String(setup.side||'').trim();
+  var each=/^(?:片手ずつ|片腕ずつ|左右各|左右それぞれ)(?:（左右各）|\(左右各\)|[ 　]*[0-9０-９]+回)?$/;
+  if(mode){
+    if(each.test(mode))return 2;
+    if(mode!=='両手同時')return 1;
+    if(basis==='dumbbell_each')return 2;
+    if(basis!=='cable_side')return 1;
+    // 共用のロープやバー1本は、両手で引いても負荷は1本分。
+    if(setup.cableCount)return setup.cableCount==='左右2本'?2:1;
+    if(/^(左右|両側|左右2本|2本|左右独立)$/.test(side))return 2;
+    return !side&&setup.pulleyLeft&&setup.pulleyRight?2:1;
+  }
+  // 旧記録の「片手」「ワンハンド」だけでは左右を実施したとみなさない。
+  var variant=String(st.variation&&st.variation!=='標準'?st.variation:st.memo||'').trim();
+  var name=[st.exercise||st.e||st.parent_name||ex&&ex.name,st.original_name||(!st.exercise&&ex&&ex.original_name)].join(' ');
+  if(/(?:左|右)(?:手|腕)?(?:のみ|だけ)|両手同時|左右合計|往復合計/.test([side,variant,name].join(' ')))return 1;
+  if([variant,side].some(function(v){return /^(左|右)(手|腕)?$/.test(v);}))return 1;
+  if(each.test(variant)||each.test(side))return 2;
+  return /片手ずつ|片腕ずつ|左右各|左右それぞれ/.test(name)?2:1;
+}
+function calcSetVolume(st,ex){
+  if(!st||st.weight_basis==='assistance'||isAssistWeight(st.part||ex&&ex.part,st.exercise||ex&&ex.name))return 0;
   var weight=plateRecordLoad(st)??summarySetWeight(st);
-  return (weight||0)*(summaryNumber(summarySetReps(st))||0);
+  return (weight||0)*(summaryNumber(summarySetReps(st))||0)*volumeFactor(st,ex);
 }
 function summaryOrderedSets(ex){
   var byOrder=new Map(),sets=ex.sets||[];
@@ -8035,7 +8081,12 @@ function fmtKg(n){return (Number(n)||0).toLocaleString('ja-JP',{maximumFractionD
 function dateDisp(date){var d=new Date(date),w=['日','月','火','水','木','金','土'];if(isNaN(d))return date;return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日('+w[d.getDay()]+')';}
 function parseLegacyReps(r){var nums=String(r||'').match(/\d+(?:\.\d+)?/g)||[];return nums.map(function(n){return Number(n)||0;}).filter(function(n){return n>0;});}
 function legacySetCount(h){var c=Number(h&&h.s||0);return c>0?Math.round(c):1;}
-function legacyVolume(h){var w=Number(h&&h.w||0),rs=parseLegacyReps(h&&h.r),sets=legacySetCount(h);if(!w||!rs.length)return 0;if(rs.length>1)return w*rs.reduce(function(a,b){return a+b;},0);return w*rs[0]*sets;}
+function legacyVolume(h){var w=Number(h&&h.w||0),rs=parseLegacyReps(h&&h.r),sets=legacySetCount(h);if(!w||!rs.length)return 0;var reps=rs.length>1?rs.reduce(function(a,b){return a+b;},0):rs[0]*sets;return w*reps*volumeFactor(h);}
+function uniqueLegacyRows(rows,exercises){
+  return rows.filter(function(h){
+    return !exercises.some(function(ex){return ex.part===h.p&&(ex.parent_name||ex.name)===h.e&&(ex.sets||[]).length;});
+  });
+}
 function legacyRowsForDate(date){var out=[];if(!HD||isHistoryDateDeleted(date))return out;for(var i=0;i<HD.length;i++)if(HD[i]&&HD[i].d===date)out.push(HD[i]);return out;}
 function uniqArr(a){var m={},r=[];for(var i=0;i<(a||[]).length;i++){var v=a[i];if(v!==''&&v!==undefined&&!m[v]){m[v]=1;r.push(v);}}return r;}
 function summaryLine(k,v){return '<div class="summary-line"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>';}
@@ -8044,6 +8095,7 @@ function todaySummaryText(d){
   var lines=[dateDisp(d.date)+' トレーニングまとめ',''];
   if(d.highlight)lines.push(d.highlight.title,d.highlight.text,'');
   lines.push('筋トレ: '+d.sets+'セット');
+  if(d.sets)lines.push('総負荷 '+fmtKg(d.volume));
   for(var p in d.partSets)lines.push(p+': '+d.partSets[p]+'セット');
   lines.push('達成: '+d.achieved+' / '+d.sets+' set');lines.push('未達: '+d.failed+' set');lines.push('');
   var exNames=Object.keys(d.exercises);if(exNames.length){lines.push('種目別');for(var i=0;i<exNames.length;i++){var e=d.exercises[exNames[i]];lines.push(e.part+'・'+dispName(e.part,e.name)+': '+summaryExerciseText(e));}}
@@ -8080,7 +8132,7 @@ function showDailySummary(){
     +'<div class="summary-box pr"><div class="k">PR更新</div><div class="v">'+d.prs.length+'</div></div>'
     +'</div>'
     +'<div class="summary-section"><div class="summary-title">今日行った部位</div><div class="summary-parts">'+partTxt+'</div></div>'
-    +'<div class="summary-section"><div class="summary-title">部位別セット数</div>'+summaryList(d.partSets,'筋トレ記録なし')+'</div>'
+    +'<div class="summary-section"><div class="summary-title">部位別セット数・総負荷</div>'+(d.sets?summaryLine('総負荷',fmtKg(d.volume)):'')+dailyPartSummary(d)+'</div>'
     +'<div class="summary-section"><div class="summary-title">種目別まとめ</div>'+(exHtml||'<div class="summary-line"><span>記録なし</span><b>-</b></div>')+'</div>'
     +'<div class="summary-section"><div class="summary-title">ウォーキングまとめ</div>'
     +summaryLine('回数',d.walking.count+'回')+summaryLine('合計時間',d.walking.min+'分')+summaryLine('距離',fmt2(d.walking.km)+' km')+summaryLine('消費',d.walking.cal+' kcal')+summaryLine('心拍',hrs.length?'平均 '+avgHr+' / 最大 '+maxHr:'未記録')+summaryLine('傾斜',d.walking.inclines.join('→')||'-')+summaryLine('速度',d.walking.speeds.join('→')||'-')+'</div>'
@@ -8361,7 +8413,7 @@ function graphData(){
       var ex=exs[ei],part=ex.part||'',name=String(historyName(ex)||'種目'),key=date+'|'+part+'|'+(ex.parent_name||ex.name||'種目');
       if(ex.type==='walking'||ex.cardio){var c=ex.cardio||{},hrs=[],cps=c.checkpoints||[];for(var hi=0;hi<cps.length;hi++){var hv=Number(cps[hi].heartRate||0);if(hv>0)hrs.push(hv);}walks.push({date:date,min:Number(c.duration||c.finalTime||0)||0,km:Number(c.finalDistance||c.distance||0)||0,cal:Number(c.finalCalories||c.calories||0)||0,hr:hrs.length?hrs.reduce(function(a,b){return a+b;},0)/hrs.length:0});continue;}
       if(!isStrengthPart(part))continue;var sets=ex.sets||[],visitVol=0;if(!sets.length)continue;modernKeys[key]=1;
-      for(var ki=0;ki<sets.length;ki++){var st=sets[ki],w=Number(st.weight_kg||st.weight||0)||0,r=Number(st.actualReps||st.actual_reps||st.reps||0)||0,vol=calcSetVolume(st);if(isAssistWeight(part,name)||st.weight_basis==='assistance'){w=0;vol=0;}visitVol+=vol;strength.push({date:date,part:part,name:name,sets:1,volume:vol,weight:w,reps:r,e1rm:graphE1RM(w,r),achieved:typeof st.achieved==='boolean'?st.achieved:null,pr:!!st.pr_updated&&w>0,source:'live'});}
+      for(var ki=0;ki<sets.length;ki++){var st=sets[ki],w=Number(st.weight_kg||st.weight||0)||0,r=Number(st.actualReps||st.actual_reps||st.reps||0)||0,vol=calcSetVolume(st,ex);if(isAssistWeight(part,name)||st.weight_basis==='assistance'){w=0;vol=0;}visitVol+=vol;strength.push({date:date,part:part,name:name,sets:1,volume:vol,weight:w,reps:r,e1rm:graphE1RM(w,r),achieved:typeof st.achieved==='boolean'?st.achieved:null,pr:!!st.pr_updated&&w>0,source:'live'});}
       addVisit(date,part,name,sets.length,visitVol);
     }
   }
@@ -8498,7 +8550,7 @@ function openDailyDetail(date){
     +'<div class="summary-grid2"><div class="summary-box"><div class="k">筋トレ</div><div class="v">'+d.sets+'<small>set</small></div></div><div class="summary-box"><div class="k">種目数</div><div class="v">'+d.exerciseCount+'</div></div><div class="summary-box"><div class="k">達成</div><div class="v">'+d.achieved+'</div></div><div class="summary-box"><div class="k">未達</div><div class="v">'+d.failed+'</div></div><div class="summary-box"><div class="k">歩行時間</div><div class="v">'+d.walking.min+'<small>分</small></div></div><div class="summary-box"><div class="k">距離</div><div class="v">'+fmt2(d.walking.km)+'<small>km</small></div></div></div>'
     +'<div class="summary-section"><div class="summary-title">部位別まとめ</div>'+dailyPartSummary(d)+'</div><div class="summary-section"><div class="summary-title">種目別詳細</div><div id="daily-ex-detail"></div></div>'
     +'<div class="summary-section"><div class="summary-title">ウォーキング</div>'+summaryLine('回数',d.walking.count+'回')+summaryLine('合計時間',d.walking.min+'分')+summaryLine('距離',fmt2(d.walking.km)+'km')+summaryLine('消費',d.walking.cal+'kcal')+summaryLine('心拍',hrs.length?'平均 '+avg+' / 最大 '+max:'未記録')+'</div>';
-  var wrap=document.getElementById('daily-ex-detail'),legacy=legacyRowsForDate(date);
+  var wrap=document.getElementById('daily-ex-detail'),legacy=uniqueLegacyRows(legacyRowsForDate(date),s&&s.exercises||[]);
   var liveRefs=sessionActivityExerciseRefs(s);
   if(!liveRefs.length&&!legacy.length){wrap.innerHTML='<div class="hist-row"><div class="hist-row-title">記録なし</div></div>';show('shist');return;}
   for(var ri=0;ri<liveRefs.length;ri++){
@@ -8509,22 +8561,24 @@ function openDailyDetail(date){
     if(ex.type==='walking'||ex.cardio){var row=document.createElement('div');row.className='hist-row';row.innerHTML='<div class="hist-row-title">有酸素 / '+esc(dispName(ex.part,ex.parent_name||ex.name||'ウォーキング'))+'</div><div class="hist-row-sub">'+(esc(shinboriWalkStationText(ex.cardio))||'編集できます')+'</div><div class="row-actions"><button class="mini-btn" data-walk-action="edit" data-walk-index="'+ei+'">編集</button><button class="mini-btn red" data-walk-action="delete" data-walk-index="'+ei+'">歩行記録を削除</button></div>';bindWalkListActions(row,s,'daily:'+date);addHistoryStart(row,ex.part,ex.parent_name||ex.name||'ウォーキング');wrap.appendChild(row);continue;}
     var box=document.createElement('div');box.className='hist-row';var sets=ex.sets||[],vol=0,body=0,lines='';
     for(var k=0;k<sets.length;k++){
-      var st=sets[k],v=calcSetVolume(st),r=summaryNumber(summarySetReps(st)),load=plateRecordLoad(st),w=load??summarySetWeight(st);
+      var st=sets[k],v=calcSetVolume(st,ex),r=summaryNumber(summarySetReps(st)),load=plateRecordLoad(st),w=load??summarySetWeight(st);
       vol+=v;
       var calculation;
       if(st.weight_basis==='plate_total'){
         calculation=(load===null?'追加分のみ ':'合計負荷 ')+(w===null?'重量未記録':fmt(w)+'kg')
           +(r===null?' / 実回数未記録':(w===null?'':' × '+r+' = '+fmtKg(v)));
-      }else if(v){calculation=fmt(w)+'kg × '+r+' = '+fmtKg(v);}
+      }else if(st.weight_basis==='assistance'||isAssistWeight(ex.part,ex.name)){calculation='補助重量は総負荷の対象外';}
+      else if(w&&r===null){calculation='実回数未記録';}
+      else if(w){calculation=fmt(w)+'kg × '+r+'回'+(volumeFactor(st,ex)===2?' × 2（左右）':'')+' = '+fmtKg(v);}
       else{calculation='自重・重量未記録';body++;}
       lines+='<div class="detail-set"><div class="setno">'+esc(st.order||k+1)+'set</div><div><b>'+esc(recordedSetDescription(ex.part,ex.parent_name||ex.name,st))+'</b><div class="calc">'+esc(calculation)+' / '+esc(st.variation||st.memo||'標準')+'</div></div><div class="detail-actions"><button class="mini-btn" onclick="openSetEdit('+si+','+ei+','+k+',\'daily:'+escJS(date)+'\')">編集</button><button class="mini-btn red" onclick="deleteSetRecord('+si+','+ei+','+k+',\'daily:'+escJS(date)+'\')">セット削除</button></div></div>';
     }
     box.innerHTML='<div class="hist-row-title">'+esc(ex.part)+' / '+esc(dispName(ex.part,ex.parent_name||ex.name))+'</div><div class="hist-row-sub">'+sets.length+'set / 合計 '+fmtKg(vol)+(body?' / 自重・未記録 '+body+'set':'')+'</div>'+lines;addHistoryStart(box,ex.part,ex.parent_name||ex.name);wrap.appendChild(box);
   }
   for(var li=0;li<legacy.length;li++){
-    var h=legacy[li],cnt=legacySetCount(h),vol=legacyVolume(h),rs=parseLegacyReps(h.r),repTxt=rs.length>1?rs.join('+'):(rs[0]||'-'),box=document.createElement('div');box.className='hist-row';
+    var h=legacy[li],cnt=legacySetCount(h),vol=legacyVolume(h),rs=parseLegacyReps(h.r),repTxt=rs.length>1?'('+rs.join('+')+')回':(rs[0]||'-')+'回 × '+cnt+'set',box=document.createElement('div');box.className='hist-row';
     box.innerHTML='<div class="hist-row-title">'+esc(h.p||'')+' / '+esc(dispName(h.p,h.e||'種目'))+' <span style="color:var(--text3);font-size:12px;">埋め込み過去データ</span></div><div class="hist-row-sub">'+cnt+'set / 合計 '+fmtKg(vol)+' / 読み取り専用</div>'
-      +'<div class="detail-set"><div class="setno">legacy</div><div><b>'+esc(wt(h.w))+' × '+esc(String(h.r||'-'))+'</b><div class="calc">'+(vol?(fmt(Number(h.w||0))+'kg × '+repTxt+' × '+cnt+'set = '+fmtKg(vol)):'自重・重量未記録')+'</div></div><div class="detail-actions"><span style="color:var(--text3);font-size:12px;">編集不可</span></div></div>';
+      +'<div class="detail-set"><div class="setno">legacy</div><div><b>'+esc(wt(h.w))+' × '+esc(String(h.r||'-'))+'</b><div class="calc">'+(vol?(fmt(Number(h.w||0))+'kg × '+repTxt+(volumeFactor(h)===2?' × 2（左右）':'')+' = '+fmtKg(vol)):'自重・重量未記録')+'</div></div><div class="detail-actions"><span style="color:var(--text3);font-size:12px;">編集不可</span></div></div>';
     addHistoryStart(box,h.p,h.e);wrap.appendChild(box);
   }
   show('shist');
@@ -8545,8 +8599,8 @@ function deleteDayRecord(date){
   }
   S.histDate=null;showHistDaily();showToast(dateDisp(date)+' の記録をすべて削除しました','info');
 }
-function dailyPartSummary(d){var h='',has=false;for(var p in d.partSets){has=true;h+=summaryLine(p,d.partSets[p]+'set / '+fmtKg(partVolumeFor(d.date,p)));}return has?h:summaryLine('筋トレ記録なし','-');}
-function partVolumeFor(date,part){var ss=gS(),v=0;for(var i=0;i<ss.length;i++)if(ss[i].date===date)for(var e=0;e<(ss[i].exercises||[]).length;e++){var ex=ss[i].exercises[e];if(ex.part!==part)continue;for(var k=0;k<(ex.sets||[]).length;k++)v+=calcSetVolume(ex.sets[k]);}return v;}
+function dailyPartSummary(d){var h='',has=false;for(var p in d.partSets){has=true;h+=summaryLine(p,d.partSets[p]+'set / '+fmtKg(summaryPartVolume(d,p)));}return has?h:summaryLine('筋トレ記録なし','-');}
+function partVolumeFor(date,part){return partVolumeForDate(date,part);}
 function showHistPartTop(){showHistPart('__top__');}
 function showHistExerciseTop(){
   var bd=document.getElementById('hist-bd'),ss=gS(),map={};bd.innerHTML=histTabs('exercise')+'<div class="sec-title">種目別履歴</div><div class="hist-list" id="hist-ex-top"></div>';
@@ -8683,6 +8737,7 @@ function saveSetEdit(){
       Object.keys(r.initialSetup).forEach(function(key){if(!(key in next))delete revised[key];});
       Object.keys(next).forEach(function(key){if(next[key]!==r.initialSetup[key])revised[key]=next[key];});
       var oldStation=String(st.machineSetup&&st.machineSetup.station||'').trim();
+      if(revised.execution!=='両手同時'&&r.initialSetup.execution!==revised.execution)delete revised.cableCount;
       st.machineSetup=revised;
       if(st.weight_basis==='plate_total'&&oldStation!==String(revised.station||'').trim()){
         delete st.machine_start_kg;delete st.machine_start_reference;
