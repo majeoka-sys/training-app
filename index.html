@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-kMm6Qh66S27Bg8dfWBCTyJEUKtPSBO7xjL8aPVBxq0w='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-rhJvjzQYPh6hR0IAzpBJXkyzJJ0vICocmtmObGbrfZA='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1642,7 +1642,7 @@ html[data-gym=shinbori] .mini-btn.day-side-btn{color:var(--fit-yellow);border-co
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.42.2</div>
+    <div class="app-version">v3.42.3</div>
   </div>
   <button class="gym-switch" id="home-gym" type="button" aria-haspopup="dialog" aria-controls="gym-choice" onclick="openGymChoice()">
     <span><small>現在のジム</small><strong id="home-gym-name"></strong></span>
@@ -2068,7 +2068,7 @@ html[data-gym=shinbori] .mini-btn.day-side-btn{color:var(--fit-yellow);border-co
     <div class="hdr-title">設定</div><div class="hdr-r"></div>
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.42.2</div></div></div>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.42.3</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -8668,30 +8668,49 @@ function showHistPart(part){
 function showHistExercise(part,name){
   name=unifiedName(part,name);
   S.histPart=part;S.histEx=name;var bd=document.getElementById('hist-bd'),ss=gS();
-  bd.innerHTML=histTabs('exercise')+'<div class="sec-title"><button class="mini-btn" onclick="showHistPart(\''+escJS(part)+'\')">← '+esc(part)+'</button> '+esc(dispName(part,name))+'</div><div class="hist-list" id="hist-one"></div>';
+  bd.innerHTML=histTabs('exercise')+'<div class="sec-title"><button class="mini-btn" onclick="showHistPart(\''+escJS(part)+'\')">← '+esc(part)+'</button> '+esc(dispName(part,name))+'</div><div id="history-side-actions" style="padding:0 16px"></div><div class="hist-list" id="hist-one"></div>';
+  addHistorySideButton(document.getElementById('history-side-actions'),ss,part,name);
   var list=document.getElementById('hist-one'),count=0;
   for(var si=ss.length-1;si>=0;si--)for(var ei=0;ei<(ss[si].exercises||[]).length;ei++){var ex=ss[si].exercises[ei],n=historyName(ex);if(ex.part===part&&n===name){list.appendChild(histExerciseRow(ss[si],si,ex,ei));count++;}}
   if(!count)list.innerHTML='<div class="hist-row"><div class="hist-row-title">記録なし</div></div>';
   show('shist');
 }
-// 同じ日・部位・履歴上の種目に限定。表示名や現在のジム設定では照合しない。
+// 日別と全期間で同じ部位・履歴名の照合を使う。表示名では照合しない。
 var BOTH_SIDES_MODE='片手ずつ（左右各）';
 var lastSideChange=null;
 function daySideGroup(ss,si,ei){
   var session=ss[si],base=session&&(session.exercises||[])[ei];
   if(!base||!session.date||!isStrengthPart(base.part)||!base.sets||!base.sets.length||base.cardio||base.cardioMachine||base.type==='walking')return null;
-  var name=historyName(base),rows=[];
-  if(!name)return null;
+  return sideGroup(ss,base.part,historyName(base),session.date,si,ei);
+}
+function sideGroup(ss,part,name,date=null,si=null,ei=null){
+  if(!name||!isStrengthPart(part))return null;
+  var rows=[],today=toDay();
   ss.forEach(function(s,i){
-    if(s.date!==session.date)return;
+    if(!s.date||(date===null?s.date>today:s.date!==date))return;
     (s.exercises||[]).forEach(function(ex,j){
-      if(ex.part!==base.part||ex.cardio||ex.cardioMachine||ex.type==='walking'||!ex.sets||!ex.sets.length||historyName(ex)!==name)return;
-      rows.push({si:i,ei:j,sessionId:s.id,ex:ex});
+      if(ex.part!==part||ex.cardio||ex.cardioMachine||ex.type==='walking'||!ex.sets||!ex.sets.length||historyName(ex)!==name)return;
+      rows.push({si:i,ei:j,date:s.date,sessionId:s.id,ex:ex});
     });
   });
+  if(!rows.length)return null;
   var sets=rows.flatMap(function(row){return row.ex.sets;});
-  return {si:si,ei:ei,date:session.date,part:base.part,name:name,rows:rows,sets:sets,
-    signature:JSON.stringify([session.date,base.part,name,rows])};
+  var dates=Array.from(new Set(rows.map(function(row){return row.date;}))).sort();
+  return {si,ei,date,part,name,rows,sets,dates,signature:JSON.stringify([date,part,name,rows])};
+}
+function reloadSideGroup(ss,target){
+  return target.date===null?sideGroup(ss,target.part,target.name):daySideGroup(ss,target.si,target.ei);
+}
+function addHistorySideButton(root,ss,part,name){
+  var group=sideGroup(ss,part,name);
+  if(!root||!group)return;
+  var undo=!!lastSideChange&&lastSideChange.signature===group.signature;
+  if(!undo&&group.sets.every(function(st){return sideMode(st)===BOTH_SIDES_MODE;}))return;
+  var button=document.createElement('button');
+  button.type='button';button.className='mini-btn day-side-btn';
+  button.textContent=undo?'全期間の一括変更を取り消す':'全期間を片手ずつに変更（'+group.dates.length+'日・'+group.sets.length+'セット）';
+  button.onclick=function(){changeDaySides(group,'exercise',null,undo);};
+  root.appendChild(button);
 }
 function sideMode(st){return st.machineSetup&&st.machineSetup.execution;}
 function sideEditClean(ref){
@@ -8712,11 +8731,11 @@ function changeDaySides(target,from,editor,undo){
   if(editor&&!sideEditClean(editor)){showToast('編集中の内容を先に保存するか、キャンセルしてください','info');return;}
   var raw;
   try{raw=localStorage.getItem('ts');}catch(err){lsFailNotify('ts',err.name);return;}
-  var ss=gS(),g=daySideGroup(ss,target.si,target.ei);
+  var ss=gS(),g=reloadSideGroup(ss,target);
   if(!g||g.signature!==target.signature||(undo&&(!lastSideChange||lastSideChange.signature!==g.signature))){
     showToast('記録が変わりました。履歴を開き直してください','info');return;
   }
-  var before=sideGroupVolume(g),previous=[],changed=0,single=0,now=new Date().toISOString();
+  var before=sideGroupVolume(g),previous=[],changed=0,single=0,together=0,now=new Date().toISOString();
   g.rows.forEach(function(row){
     var touched=false;
     row.ex.sets.forEach(function(st){
@@ -8729,6 +8748,7 @@ function changeDaySides(target,from,editor,undo){
       }else{
         if(mode===BOTH_SIDES_MODE)return;
         if(mode==='左のみ'||mode==='右のみ')single++;
+        if(mode==='両手同時')together++;
         st.machineSetup=Object.assign({},st.machineSetup,{execution:BOTH_SIDES_MODE});
         delete st.machineSetup.cableCount;
       }
@@ -8738,20 +8758,25 @@ function changeDaySides(target,from,editor,undo){
   });
   if(!changed){showToast('全セットが片手ずつです','info');return;}
   var total=g.sets.length,after=sideGroupVolume(g);
-  var question=g.date+'　'+g.part+' ／ '+dispName(g.part,g.name)+'\n全'+total+'セット（変更 '+changed+'セット）';
-  if(g.rows.length>1)question+='\n同じ種目として扱う'+g.rows.length+'件の記録を含みます。';
+  var allDates=g.date===null;
+  var period=allDates?'全期間（'+g.dates.length+'日分）'+g.dates[0]+' 〜 '+g.dates[g.dates.length-1]+'\n':g.date+'　';
+  var question=period+g.part+' ／ '+dispName(g.part,g.name)+'\n全'+total+'セット（変更 '+changed+'セット）';
+  if(g.rows.length>g.dates.length)question+='\n同じ種目として扱う'+g.rows.length+'件の記録を含みます。';
   if(single)question+='\n「左のみ」「右のみ」の計'+single+'セットも変更します。';
+  if(together)question+='\n「両手同時」の'+together+'セットも変更します。';
+  if(allDates&&!undo)question+='\n統合済みの旧名・バリエーションを含みます。';
   question+='\n総負荷　'+fmtKg(before)+' → '+fmtKg(after)+'\n重量・回数・PRはそのままです。\n\n';
-  if(!confirm(question+(undo?'一括変更前の動かし方に戻しますか？':'この日の全セットを「片手ずつ（左右各）」に変更しますか？')))return;
+  if(!confirm(question+(undo?'一括変更前の動かし方に戻しますか？':(allDates?'全期間':'この日')+'の全セットを「片手ずつ（左右各）」に変更しますか？')))return;
   if(!saveStorageBatch({ts:ss},{ts:raw}))return;
-  lastSideChange=undo?null:{signature:daySideGroup(ss,g.si,g.ei).signature,previous:previous};
-  if(S.exE&&S.sess&&S.sess.date===g.date){
-    var current=g.rows.find(function(row){return S.exE.id?row.ex.id===S.exE.id:row.ex.part===S.exE.part&&row.ex.name===S.exE.name;});
+  lastSideChange=undo?null:{signature:reloadSideGroup(ss,g).signature,previous:previous};
+  if(S.exE&&S.sess&&g.dates.includes(S.sess.date)){
+    var current=g.rows.find(function(row){return row.date===S.sess.date&&(S.exE.id?row.ex.id===S.exE.id:row.ex.part===S.exE.part&&row.ex.name===S.exE.name);});
     if(current){S.sess=ss[current.si];S.exE=current.ex;}
   }
   if(editor)closeRec();
   var panel=document.getElementById(from==='today'?'today-bd':'hist-bd'),top=panel.scrollTop;
-  refreshAfterRecordMutation(from,g.si,g.ei);
+  if(allDates)showHistExercise(g.part,g.name);
+  else refreshAfterRecordMutation(from,g.si,g.ei);
   panel.scrollTop=top;
   showToast(undo?'一括変更を取り消しました':total+'セットを片手ずつに統一しました','success');
 }
