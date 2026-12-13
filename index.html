@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-rhJvjzQYPh6hR0IAzpBJXkyzJJ0vICocmtmObGbrfZA='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-vw8HGgtpyi6hupZztYAwzMVR4P7jgSe3DdBBiBBsUeg='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1428,6 +1428,69 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
 [data-gym=shinbori] :is(.cv-progress,.cv-report,.cv-clock,.cv-total,.cv-bars){--cyan:#d6ff00}
 .mini-btn.day-side-btn{display:block;width:100%;max-width:100%;min-height:44px;margin:10px 0;padding:9px 6px;font-size:14px;line-height:1.4;white-space:normal;color:var(--text);border-radius:9px}
 html[data-gym=shinbori] .mini-btn.day-side-btn{color:var(--fit-yellow);border-color:rgba(211,255,0,.42);background:#202316}
+/* 立体表示は描画成功後に切り替える。 */
+:root{--studio:#65baff;--glint:101,186,255}
+html[data-gym=shinbori]{--studio:var(--fit-yellow);--glint:211,255,0}
+html[data-gym=other]{--studio:#56ebce;--glint:86,235,206}
+.disc-label{display:none}
+#disc-scene{visibility:hidden}
+#disc-scene{position:absolute;pointer-events:none;width:min(102vw,50vh);height:min(102vw,50vh);top:33%;left:50%;transform:translate(-50%,-50%)}
+#disc-scene canvas,.orbit-stage canvas{display:block;position:relative;width:100%;height:100%;pointer-events:none}
+#launch-splash.has-disc{background:radial-gradient(ellipse at 46% 34%,rgba(var(--glint),.19),transparent 44%),linear-gradient(150deg,#16191b,#050607 62%,#0e1113)}
+#launch-splash.has-disc::before{display:none}
+#launch-splash.has-disc #disc-scene{visibility:visible}
+#disc-scene::before,#disc-scene::after{content:"";position:absolute;inset:5%;border:1px solid rgba(var(--glint),.27);border-radius:50%;box-shadow:0 0 35px rgba(var(--glint),.09),inset 0 0 18px rgba(var(--glint),.13)}
+#disc-scene::after{inset:2%;border-color:transparent;border-top-color:var(--studio);border-bottom-color:rgba(var(--glint),.42);box-shadow:none;transform:rotate(34deg)}
+#launch-splash.has-disc .disc-label{display:flex;justify-content:space-between;align-items:center;position:absolute;top:calc(4% + var(--safe-t));width:min(86%,740px);font-size:clamp(12px,3.4vmin,18px);letter-spacing:.07em;color:#ddd;font-variant-numeric:tabular-nums}
+.disc-label b{font-weight:1000;font-style:italic;color:var(--studio)}
+#launch-splash.has-disc .launch-copy{position:absolute;top:62%;width:min(86%,650px)}
+#launch-splash.has-disc .launch-lead{font-size:clamp(23px,7vmin,50px)}
+#launch-splash.has-disc .launch-main{font-size:clamp(32px,11.9vmin,82px);white-space:nowrap}
+#launch-splash.has-disc .launch-hint{display:flex;align-items:center;gap:10px;color:#e1e5ea}
+#launch-splash.has-disc .launch-hint::after{content:"";height:8px;width:8px;border-top:2px solid var(--studio);border-right:2px solid var(--studio);transform:rotate(45deg)}
+@media(min-aspect-ratio:4/5){
+  #launch-splash.has-disc #disc-scene{width:min(52vw,81vh);height:min(52vw,81vh);left:72%;top:50%}
+  #launch-splash.has-disc .launch-copy{left:7%;top:41%;width:46%}
+  #launch-splash.has-disc .launch-main{font-size:min(6.4vw,11vh)}
+  #launch-splash.has-disc .launch-lead{font-size:min(4vw,7vh)}
+  #launch-splash.has-disc .disc-label{width:86%}
+}
+@media(prefers-reduced-motion:no-preference){
+  #disc-scene::after{animation:disc-flare 2.5s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes disc-flare{from{transform:rotate(-190deg);opacity:0}45%{opacity:.95}to{transform:rotate(58deg);opacity:.35}}
+}
+.studio-week{padding:15px 14px;border-radius:12px;margin-top:16px;background:linear-gradient(155deg,rgba(var(--glint),.08),transparent 60%),#11151a;color:#fff;border:1px solid #393e45}
+.studio-week strong{font-size:15px}
+.studio-week-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.studio-week-head b{color:var(--studio);font-size:15px}
+.studio-week-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0 10px}
+.studio-week-chart button{display:grid;grid-template-rows:21px 62px 23px;align-items:center;justify-items:center;border:1px solid transparent;background:none;color:#c5cdd4;font-weight:750;font-size:12px;padding:3px 0;border-radius:7px;min-width:0;font-variant-numeric:tabular-nums;cursor:pointer}
+.studio-week-chart button[aria-pressed=true]{color:var(--studio);background:rgba(var(--glint),.07);border-color:rgba(var(--glint),.55)}
+.studio-week-chart i{display:block;align-self:end;width:50%;max-width:28px;background:linear-gradient(0deg,rgba(var(--glint),.35),var(--studio));transform-origin:bottom;border-radius:3px 3px 0 0}
+.studio-week-chart i.empty{background:#505860}
+.studio-week-chart button[aria-pressed=true] i:not(.empty){box-shadow:0 -3px 18px rgba(var(--glint),.32)}
+.studio-week-detail{font-size:13px;line-height:1.65;min-height:3.3em;border-top:1px solid #3a4147;padding-top:10px}
+.studio-week-detail b{color:var(--studio);margin-right:8px}
+@media(prefers-reduced-motion:no-preference){.studio-week-chart i{animation:rise-week .6s var(--lag) cubic-bezier(.2,.7,.28,1) both}
+@keyframes rise-week{from{transform:scaleY(.03)}to{transform:scaleY(1)}}}
+html[data-gym=shinbori] #launch-splash.has-disc:not([hidden]) .launch-main{background:none;color:var(--studio);animation:studio-glow 1.9s ease-out both}
+@keyframes studio-glow{0%{transform:translateY(9px)}48%{text-shadow:0 0 28px rgba(var(--glint),.48)}100%{transform:none;text-shadow:0 0 14px rgba(var(--glint),.13)}}
+.em-guide.in-orbit .em-pair{display:none}
+.orbit-tools,.orbit-angles{display:flex;gap:6px;align-items:stretch;margin:8px auto;max-width:430px}
+.orbit-tools button,.orbit-angles button{flex:1;min-height:44px;font:inherit;font-size:13px;font-weight:800;padding:4px 2px;border-radius:7px;border:1px solid var(--line2);color:var(--text);background:var(--bg2);cursor:pointer}
+.orbit-tools .orbit-toggle{color:var(--studio);border-color:rgba(var(--glint),.54)}
+.orbit-tools button[aria-pressed=true],.orbit-angles button[aria-pressed=true]{color:#101216;background:var(--studio);border-color:var(--studio)}
+.orbit-panel{max-width:430px;margin:auto}
+.orbit-panel small{font-size:12px;line-height:1.5;color:var(--text2);display:block}
+.orbit-stage{position:relative;height:clamp(242px,80vw,330px);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden;border-radius:10px;border:1px solid #3c464e;background:radial-gradient(ellipse at 48% 45%,#293944,#10151b 69%,#090c10)}
+.orbit-stage:active{cursor:grabbing}
+.orbit-stage::before{content:"";position:absolute;inset:0;background:linear-gradient(#c3d6f209 1px,transparent 1px),linear-gradient(90deg,#c3d6f209 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(transparent,black 50%)}
+.orbit-stage span,.orbit-stage b{position:absolute;top:7px;color:#b7c7d5;font-size:11px;pointer-events:none;z-index:1;border-radius:4px;padding:3px 5px;background:#070d12aa}
+.orbit-stage span{right:6px}
+.orbit-stage b{left:6px;color:var(--studio)}
+@media(prefers-reduced-motion:reduce){.orbit-speed,.orbit-tools:has(.orbit-speed:only-child){display:none}}
+.studio-shortcut{min-height:34px;padding:4px 9px;background:rgba(var(--glint),.075);border:1px solid rgba(var(--glint),.6);color:var(--studio);border-radius:6px;font:inherit;font-weight:900;white-space:nowrap;cursor:pointer}
+.orbit-angles .orbit-path{border-style:dashed}
 </style>
 </head>
 <body>
@@ -1435,6 +1498,8 @@ html[data-gym=shinbori] .mini-btn.day-side-btn{color:var(--fit-yellow);border-co
 <div id="loading"><div class="sp"></div><div style="color:#aaa;font-size:15px;">読み込み中...</div></div>
 <div id="err-ov"><h3>エラーが発生しました</h3><pre id="err-txt"></pre></div>
 <button type="button" class="launch-splash" id="launch-splash" hidden onclick="dismissLaunchSplash()" aria-label="今日も、1セットから。ホームを開く">
+  <span id="disc-scene" aria-hidden="true"></span>
+  <span class="disc-label" aria-hidden="true"><b id="launch-gym"></b><span id="launch-date"></span></span>
   <span class="launch-copy" aria-hidden="true"><span class="launch-lead">今日も、</span><span class="launch-main"><b>1</b>セットから。</span></span>
   <span class="launch-hint" aria-hidden="true">タップで始める</span>
 </button>
@@ -1642,7 +1707,7 @@ html[data-gym=shinbori] .mini-btn.day-side-btn{color:var(--fit-yellow);border-co
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.42.3</div>
+    <div class="app-version">v3.43.0</div>
   </div>
   <button class="gym-switch" id="home-gym" type="button" aria-haspopup="dialog" aria-controls="gym-choice" onclick="openGymChoice()">
     <span><small>現在のジム</small><strong id="home-gym-name"></strong></span>
@@ -2068,7 +2133,8 @@ html[data-gym=shinbori] .mini-btn.day-side-btn{color:var(--fit-yellow);border-co
     <div class="hdr-title">設定</div><div class="hdr-r"></div>
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.42.3</div></div></div>
+    <button type="button" class="mini-btn" onclick="showLaunchSplash()">起動演出をもう一度見る</button>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.43.0</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -3262,6 +3328,209 @@ var S={part:null,ex:null,sess:null,exE:null,
 // =====================================================
 // SCREEN
 // =====================================================
+// 起動画面と種目プレビューは同じ描画面を使う。非対応時は既存のCSSとSVGで表示。
+var studio3D=null,launchFrame=null;
+const formKeys=['bench','benchBells','standingCurl','bellCurl','hammerCurl','cableCurl','pushdown','kickback','raise','cableRaise','squat'];
+function studioTint(){
+  var gym=gymMenu();
+  return gym==='shinbori'?'#d4ff00':gym==='other'?'#56ebce':'#65baff';
+}
+function getStudio(){
+  if(studio3D)return studio3D;
+  var canvas=document.createElement('canvas');
+  if(!canvas.getContext)return null;
+  var gl=canvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
+  if(!gl)return null;
+  canvas.setAttribute('aria-hidden','true');
+  canvas.addEventListener('webglcontextlost',function(e){
+    e.preventDefault();studio3D=null;
+    if(canvas.parentNode)canvas.remove();
+    document.getElementById('launch-splash').classList.remove('has-disc');
+    if(runningExerciseMotion&&runningExerciseMotion.orbit)stopExerciseMotion();
+  });
+  const program=gl.createProgram();
+  function shader(kind,source){
+    const sh=gl.createShader(kind);gl.shaderSource(sh,source);gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error('立体表示の準備に失敗しました');
+    gl.attachShader(program,sh);gl.deleteShader(sh);
+  }
+  shader(gl.VERTEX_SHADER,`
+    attribute vec3 point,normal;
+    uniform mat3 basis,view;
+    uniform vec3 center,focus,scale;
+    uniform vec2 frame;
+    varying vec3 n,v;
+    varying vec2 uv;
+    void main(){
+      vec3 p=view*(center-focus+basis*(point*scale));
+      n=view*basis*normalize(normal/scale);
+      v=p;uv=point.xy*0.5+0.5;
+      gl_Position=vec4(p.xy*frame,-p.z*.18,1.-.108*p.z);
+    }`);
+  shader(gl.FRAGMENT_SHADER,`
+    precision mediump float;
+    uniform vec3 tint;
+    uniform float finish;
+    uniform sampler2D imprint;
+    varying vec3 n,v;
+    varying vec2 uv;
+    void main(){
+      vec3 N=normalize(n),Eye=normalize(vec3(0.,0.,9.)-v);
+      vec3 key=normalize(vec3(-.59,.78,.53)),edge=normalize(vec3(.6,.8,-.48));
+      float light=max(dot(N,key),0.),rim=pow(1.-abs(clamp(dot(N,Eye),-1.,1.)),3.);
+      vec3 R=reflect(-Eye,N);
+      float a=pow(max(0.,dot(R,key)),22.);
+      float b=pow(max(0.,dot(R,edge)),16.);
+      vec3 color=tint;
+      if(finish>2.5)color=texture2D(imprint,uv).rgb;
+      float metal=step(.5,finish)*(1.-step(1.5,finish));
+      float strip=pow(max(0.,1.-abs(R.y-.42)),12.)+.6*pow(max(0.,1.-abs(R.y+.48)),19.);
+      vec3 c=color*(.39+.79*light+.32*max(0.,dot(N,edge)));
+      c+=vec3(.79,.9,1.)*(rim*.28+a*.28+b*.58+strip*metal*.54);
+      c+=.14*vec3(.65,.8,1.)*pow(max(0.,-N.x),5.);
+      if(finish>1.5&&finish<2.5)c=color*(.76+.29*light)+vec3(.14*a+.13*rim);
+      if(finish>2.5)c=color*(.93+.4*light)+.106*pow(max(0.,1.-abs(uv.x+.45*uv.y-.42)),8.);
+      gl_FragColor=vec4(c,1.);
+    }`);
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('立体表示は非対応です');
+  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  const loc=k=>gl.getUniformLocation(program,k),u={};
+  for(const k of ['basis','center','scale','tint','finish','view','focus','frame'])u[k]=loc(k);
+  const pos=gl.getAttribLocation(program,'point'),norm=gl.getAttribLocation(program,'normal');
+  gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(norm);
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
+  gl.generateMipmap(gl.TEXTURE_2D);
+  let printKey='';
+  function platePrint(accent){
+    if(printKey===accent)return;
+    const sheet=document.createElement('canvas');sheet.width=sheet.height=1024;
+    const c=sheet.getContext('2d');c.translate(512,512);
+    const grad=c.createLinearGradient(-320,-410,240,510);
+    grad.addColorStop(0,'#4a5057');grad.addColorStop(.32,'#24292e');grad.addColorStop(.74,'#13161a');grad.addColorStop(1,'#35383d');
+    c.fillStyle=grad;c.fillRect(-512,-512,1024,1024);
+    // 固定の微細な粒でゴム面を表現。フレームごとに乱数を変えない。
+    let seed=47;
+    function noise(){seed=seed*16807%2147483647;return seed/2147483647;}
+    for(let j=0;j<42000;j++){c.fillStyle=j%2?'#ffffff10':'#00000044';c.fillRect(noise()*1024-512,noise()*1024-512,2,2);}
+    function ring(radius,width,color,start=0,end=2*Math.PI){
+      c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.arc(0,0,radius,start,end);c.stroke();
+    }
+    for(let r of [147,173,414,475]){ring(r,10,'#08090b');ring(r-5,3,'#52585d');}
+    ring(453,5,accent);
+    for(let i=0;i<120;i++){c.rotate(Math.PI/60);c.fillStyle=i%5?'#7b8084':accent;c.fillRect(-2,426,4,i%5?9:18);}
+    c.textAlign='center';c.textBaseline='middle';
+    function arcText(str,angle,step){
+      c.save();c.rotate(angle-step*(str.length-1)/2);
+      for(const ch of str){
+        c.fillStyle='#030506';c.fillText(ch,0,-306);c.fillStyle='#e3e6e8';c.fillText(ch,0,-312);c.rotate(step);
+      }c.restore();
+    }
+    c.font='900 79px Arial';
+    arcText('TRAINING',0,.206);arcText('TRAINING',Math.PI,.206);
+    for(let i=0;i<2;i++){
+      c.rotate(Math.PI);c.fillStyle=accent;c.font='italic 900 132px Arial';c.fillText('20',309,-8);
+      c.fillStyle='#dee3e7';c.font='900 41px Arial';c.fillText('KG',314,75);
+      for(let sign of [-1,1])ring(310,22,accent,sign*.52-.075,sign*.52+.075);
+    }
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);gl.generateMipmap(gl.TEXTURE_2D);printKey=accent;
+  }
+  // z軸周りの回転体。輪郭点は半径・高さ・法線の半径成分・軸方向成分。
+  function lathe(profile,steps){
+    let data=[],indices=[];
+    for(let j=0;j<=steps;j++){
+      let a=2*Math.PI*j/steps,x=Math.cos(a),y=Math.sin(a);
+      profile.forEach(([r,z,n,h],i)=>{
+        const t=data.length/6,s=t-profile.length;
+        data.push(r*x,r*y,z,n*x,n*y,h);
+        if(i&&j)indices.push(s-1,t-1,t,s-1,t,s);
+      });
+    }
+    let vb=gl.createBuffer(),ib=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+    return {vb,ib,count:indices.length};
+  }
+  function rim(inner,steps){
+    return lathe([[inner,-1,-.35,-1],[.965,-1,.3,-1],[1,-.83,1,-.02],[1,.83,1,.02],[.965,1,.28,1],[inner,1,-.16,1],[inner,.85,-1,0],[inner,-1,-1,0]],steps);
+  }
+  const mesh={disc:rim(.113,112),edge:rim(.94,112),hub:rim(.54,80),tube:rim(0,24),
+    face:lathe([[.12,1,0,1],[1,1,0,1]],112),
+    ball:lathe(Array.from({length:17},(_,i)=>{let t=(i/16-.5)*Math.PI;return [Math.cos(t),Math.sin(t),Math.cos(t),Math.sin(t)];}),24),
+    limb:lathe([[0,-1,0,-1],[.46,-.98,.4,-.8],[.89,-.8,.92,-.26],[1,-.36,1,0],[.93,.04,1,.1],[.7,.55,1,.14],[.58,.88,.95,.28],[.4,.98,.5,.7],[0,1,0,1]],20),
+    vest:lathe([[.65,-1,.3,-1],[.73,-.91,1,-.2],[.69,-.58,1,0],[.78,.02,1,-.19],[.97,.53,1,-.25],[1,.78,1,.12],[.91,.91,.58,.68],[.44,1,.15,1],[0,1,0,1]],32)};
+  const colors={};let current;
+  function draw(type,c,axes,size,hex,f=0){
+    const m=mesh[type];
+    if(current!==m){
+      gl.bindBuffer(gl.ARRAY_BUFFER,m.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);
+      gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(norm,3,gl.FLOAT,false,24,12);current=m;
+    }
+    if(!colors[hex])colors[hex]=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255);
+    gl.uniform3fv(u.tint,colors[hex]);gl.uniform1f(u.finish,f);
+    gl.uniform3fv(u.center,c);gl.uniform3fv(u.scale,size);gl.uniformMatrix3fv(u.basis,false,axes);
+    gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_SHORT,0);
+  }
+  function frame(host,focus,height,yaw,pitch){
+    if(canvas.parentNode!==host)host.appendChild(canvas);
+    const w=host.clientWidth,h=host.clientHeight;
+    if(!w||!h||gl.isContextLost())return false;
+    const ratio=Math.min(2,window.devicePixelRatio||1,960/Math.max(w,h));
+    if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
+      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    }
+    gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    let a=Math.cos(yaw),b=Math.sin(yaw),d=Math.cos(pitch),e=Math.sin(pitch);
+    gl.uniformMatrix3fv(u.view,false,[a,-b*e,b*d,0,d,e,-b,-a*e,a*d]);
+    gl.uniform3fv(u.focus,focus);gl.uniform2f(u.frame,2*h/(w*height),2/height);return true;
+  }
+  studio3D={canvas,draw,frame,platePrint};return studio3D;
+}
+function launchDisc(t){
+  const g=getStudio(),host=document.getElementById('disc-scene');
+  if(!g||!host)return false;
+  const accent=studioTint();
+  g.platePrint(accent);
+  const settle=Math.pow(1-Math.min(t/.68,1),3),spin=-.16-1.7*settle+.19*t;
+  const x=Math.cos(spin),y=Math.sin(spin),axes=[x,y,0,-y,x,0,0,0,1];
+  const height=2.56-.25*settle;
+  if(!g.frame(host,[0,0,-.15],height,-.52-1.02*settle+.28*t,.24-.14*t))return false;
+  const part=(type,z,r,depth,hex,f)=>g.draw(type,[0,0,z],axes,[r,r,depth],hex,f);
+  for(let j=2;j>=0;j--){
+    const z=-j*(.209+.68*settle);
+    part('disc',z,1,.099,'#26292e',1);
+    part('edge',z-.045,1.002,.011,j===1?accent:'#626974',j===1?2:1);
+    part('edge',z+.084,.995,.019,'#22252c',1);
+  }
+  part('face',.1,.951,.001,'#ffffff',3);
+  part('edge',.107,.959,.012,'#292e36',1);
+  part('hub',.104,.205,.044,'#8e969b',1);
+  part('edge',.118,.228,.008,accent,2);
+  part('edge',.14,.188,.01,'#e0e6f1',1);
+  return true;
+}
+function startDisc(duration){
+  const splash=document.getElementById('launch-splash');
+  if(!splash.querySelector('.launch-copy')||!window.matchMedia||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const started=performance.now();
+  let last=-Infinity;
+  function tick(now){
+    if(splash.hidden||document.hidden)return;
+    const t=Math.min(1,(now-started)/duration);
+    try{
+      if(now-last>=30){
+        if(!launchDisc(t)){splash.classList.remove('has-disc');return;}
+        splash.classList.add('has-disc');last=now;
+      }
+      if(t<1)launchFrame=requestAnimationFrame(tick);
+    }catch(e){splash.classList.remove('has-disc');}
+  }
+  launchFrame=requestAnimationFrame(tick);
+}
+
 var launchDismissTimer=null;
 function showLaunchSplash(){
   if(document.hidden){
@@ -3275,12 +3544,17 @@ function showLaunchSplash(){
   splash.hidden=false;
   document.getElementById('app').inert=true;
   launchDismissTimer=setTimeout(dismissLaunchSplash,duration);
+  document.getElementById('launch-gym').textContent=gymMenu()==='shinbori'?'FIT PLACE 24':gymMenu()==='world'?'WORLD ジムプラス':'トレーニング記録';
+  document.getElementById('launch-date').textContent=toDay().replace(/-/g,'.');
+  startDisc(duration);
 }
 function dismissLaunchSplash(){
   document.removeEventListener('visibilitychange',showLaunchSplash);
   if(launchDismissTimer===null)return;
   clearTimeout(launchDismissTimer);launchDismissTimer=null;
+  if(launchFrame!==null){cancelAnimationFrame(launchFrame);launchFrame=null;}
   document.getElementById('launch-splash').hidden=true;
+  document.getElementById('launch-splash').classList.remove('has-disc');
   document.getElementById('app').inert=false;
 }
 function beforeScreenChange(id){
@@ -4519,10 +4793,246 @@ function exerciseMotionSvg(spec,pose){
   return '<svg viewBox="-2 -2 104 104" aria-hidden="true" focusable="false">'+(spec.top?'':'<path class="em-floor" d="M5 96H95"/>')
     +'<path class="em-machine" d="'+machine+'"/><g class="em-person">'+parts+'</g></svg>';
 }
+// 右手系で高さをY、体の正面を+Zとする。座標は身長約1.8のモデルの比率。
+const V3={
+  add:(a,b)=>a.map((n,i)=>n+b[i]),mul:(a,t)=>a.map(n=>n*t),
+  sub:(a,b)=>a.map((n,i)=>n-b[i]),unit:a=>V3.mul(a,1/(Math.hypot(...a)||1)),
+  cross:([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x],
+  at:(a,d,t)=>V3.add(a,V3.mul(d,t))
+};
+function formPose(key,t){
+  const {add,sub,mul,unit,at,cross}=V3,cos=Math.cos,sin=Math.sin;
+  const supine=key==='bench'||key==='benchBells',kick=key==='kickback',squat=key==='squat';
+  const lean=supine?-Math.PI/2:kick ? .97:squat ? .06+.53*t:0;
+  const up=[0,cos(lean),sin(lean)],front=[0,-sin(lean),cos(lean)];
+  const shin=kick ? .23:squat ? .07+.43*t:.07,thigh=kick ? .57:squat ? .08+1.46*t:.08;
+  const ankle=supine?[0,.09,.77]:[0,.09,0];
+  const knee=at(ankle,[0,cos(shin),sin(shin)],.43);
+  const hip=supine?[0,.555,.28]:at(knee,[0,cos(thigh),-sin(thigh)],.445);
+  const shoulders=at(hip,up,.54),head=at(at(shoulders,up,.205),front,.02);
+  function elbowAt(s,w,dir){
+    const axis=unit(sub(w,s)),dist=Math.hypot(...sub(w,s));
+    const offset=unit(cross(axis,cross(dir,axis)));
+    return at(at(s,axis,dist/2),offset,Math.sqrt(Math.max(0,.317**2-(dist/2)**2)));
+  }
+  const limbs=[-1,1].map(sign=>{
+    const side=[sign,0,0],shoulder=at(shoulders,side,.202);
+    const foot=at(ankle,side,supine ? .285:.156);
+    const leg=at(hip,side,.098);
+    const joint=supine?[sign*.26,.518,.694]:at(knee,side,.157);
+    let elbow,wrist;
+    if(supine){
+      wrist=[sign*(.353-(key==='benchBells' ? .14*t:0)),.757+.403*t,-.157-.103*t];
+      elbow=elbowAt(shoulder,wrist,[sign*.85,-.66,.48]);
+    }else if(squat){
+      wrist=at(at(shoulder,side,.164),front,-.109);
+      elbow=elbowAt(shoulder,wrist,[sign*.15,-1,-.55]);
+    }else if(kick&&sign===1){
+      elbow=add(shoulder,[.047,-.057,-.308]);
+      const a=1.88-1.63*t;
+      wrist=at(elbow,[0,-sin(a),-cos(a)],.316);
+    }else if(kick){
+      wrist=add(joint,[-.015,.09,0]);
+      elbow=elbowAt(shoulder,wrist,[-1,0,-.5]);
+    }else if(key==='raise'||key==='cableRaise'){
+      const moving=key==='raise'||sign===1;
+      const a=.12+(moving?1.42*t:0),b=a-.115;
+      elbow=at(shoulder,unit([sign*sin(a),-cos(a),.12]),.315);
+      wrist=at(elbow,unit([sign*sin(b),-cos(b),key==='cableRaise' ? .56:.35]),.317);
+    }else{
+      const push=key==='pushdown',a=push?1.78-1.45*t:.33+2.08*t;
+      elbow=add(shoulder,[sign*.034,-.308,.057]);
+      wrist=at(elbow,[0,-cos(a),sin(a)],.318);
+    }
+    return {sign,foot,leg,joint,shoulder,elbow,wrist};
+  });
+  return {up,front,hip,shoulders,head,limbs,supine};
+}
+function paintForm(host,key,t,yaw,trail){
+  const gl=getStudio();
+  if(!gl)return false;
+  const {add,sub,mul,at,cross,unit}=V3;
+  const {up,front,hip,head,shoulders,limbs,supine}=formPose(key,t);
+  const kick=key==='kickback',squat=key==='squat',raise=key==='raise'||key==='cableRaise',push=key==='pushdown';
+  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],bodyAxes=[...X,...mul(front,-1),...up];
+  const metal='#8b99a6',dark='#232933',suit='#384553',skin='#a4b1c0',ink='#10171e',accent=studioTint();
+  const pitch=supine ? .39:.155,focus=supine?[0,.525,0]:[0,kick ? .773:.936,kick ? .12:0];
+  if(!gl.frame(host,focus,Math.max(supine?2.07:kick?1.94:2.23,(supine||squat||key==='standingCurl'?2.41:2.06)*host.clientHeight/host.clientWidth),yaw,pitch))return false;
+  function axes(axis){
+    const z=unit(axis),x=unit(cross(Math.abs(z[1])>.96?Z:Y,z)),y=cross(z,x);
+    return [...x,...y,...z];
+  }
+  function blob(atPoint,w,h,d,color,finish=0,axis=Y){
+    gl.draw('ball',atPoint,axes(axis),[w,d,h],color,finish);
+  }
+  function link(a,b,r,color,finish=0,type='tube',depth=r){
+    const delta=sub(b,a),length=Math.hypot(...delta);
+    if(length<.0001)return;
+    gl.draw(type,mul(add(a,b),.5),axes(delta),[r,depth,length/2],color,finish);
+  }
+  function collar(center,axis,r,len,color,finish=0){
+    link(at(center,axis,-len/2),at(center,axis,len/2),r,color,finish);
+  }
+  function load(center,axis,big){
+    const length=big?1.04:.181,inside=big ? .731:.084,r=big ? .184:.09;
+    collar(center,axis,big ? .017:.014,length*2,metal,1);
+    for(const dir of [-1,1]){
+      const point=at(center,axis,dir*inside);
+      collar(point,axis,r,.088,dark,1);
+      collar(point,axis,r*1.012,.018,accent,2);
+      collar(at(point,axis,dir*.049),axis,r*.72,.014,suit);
+      collar(at(point,axis,dir*.061),axis,r*.29,.021,metal,1);
+    }
+  }
+  // 地面と足元の接地影。カメラの回転に合わせて奥行きを投影する。
+  const floor=supine?1.05:kick||key==='cableRaise' ? .96:.87;
+  collar([0,-.033,0],Y,floor,.045,'#232c34');
+  gl.draw('edge',[0,-.009,0],axes(Y),[floor,floor,.002],'#465463');
+  if(supine){
+    link([0,.38,-.83],[0,.38,.38],.159,dark,0,'tube',.066);
+    for(const z of [-.65,.29]){
+      link([0,0,z],[0,.35,z],.04,metal,1);
+      link([-.34,.031,z],[.34,.031,z],.033,suit);
+    }
+  }
+  gl.draw('vest',at(hip,up,.303),bodyAxes,[.217,.128,.31],suit);
+  blob(hip,.172,.155,.127,dark,0,up);
+  const belt=at(hip,up,.097);
+  gl.draw('tube',belt,bodyAxes,[.161,.123,.036],ink);
+  gl.draw('tube',at(belt,up,.019),bodyAxes,[.162,.124,.005],accent,2);
+  link(shoulders,head,.068,skin);
+  gl.draw('ball',head,bodyAxes,[.099,.109,.133],skin);
+  gl.draw('ball',at(head,front,.039),bodyAxes,[.099,.083,.083],ink,1);
+  gl.draw('ball',at(at(head,front,.106),up,.012),bodyAxes,[.07,.015,.007],accent,2);
+  for(const {sign,foot,leg,joint,shoulder,elbow,wrist} of limbs){
+    const thigh=unit(sub(joint,leg)),arm=unit(sub(elbow,shoulder)),lower=unit(sub(wrist,elbow));
+    const pec=at(at(shoulders,up,-.061),front,.084);
+    gl.draw('ball',add(pec,[sign*.089,0,0]),bodyAxes,[.108,.044,.082],supine?accent:'#475969',supine?2:0);
+    link(leg,joint,.102,dark,0,'limb');
+    link(leg,at(leg,thigh,.249),.105,squat?accent:'#28303a',squat?2:0,'tube',.108);
+    blob(joint,.066,.069,.066,suit);
+    link(joint,foot,.068,suit,0,'limb');
+    collar(at(foot,Y,.014),Y,.044,.10,ink);
+    blob([foot[0],.005,foot[2]+.062],.109,.006,.191,'#0c1014');
+    blob([foot[0],.04,foot[2]+.066],.067,.04,.146,metal);
+    blob([foot[0],.066,foot[2]+.053],.067,.052,.133,dark);
+    blob(shoulder,.084,.089,.089,raise&&(key==='raise'||sign===1)?accent:suit,raise?2:0);
+    link(shoulder,elbow,.069,skin,0,'limb');
+    if(!raise&&!squat&&!supine&&(!kick||sign===1)){
+      const dir=kick?Y:push?mul(Z,-1):Z;
+      const mid=at(at(shoulder,arm,.161),dir,.039);
+      blob(mid,.049,.119,.047,accent,2,arm);
+    }
+    blob(elbow,.052,.055,.053,'#647384');
+    link(elbow,wrist,.054,skin,0,'limb');
+    collar(at(wrist,lower,-.052),lower,.043,.052,ink);
+    blob(wrist,.05,.065,.051,dark,0,lower);
+    if(key==='benchBells'||key==='bellCurl'||key==='raise'||key==='hammerCurl'){
+      const axis=key==='hammerCurl'?unit(cross(lower,X)):key==='raise'?unit(cross(lower,cross(Z,lower))):X;
+      load(wrist,axis,false);
+    }
+  }
+  const hand=limbs[1].wrist,grip=[0,hand[1],hand[2]];
+  if(key==='bench'||squat||key==='standingCurl')load(grip,X,true);
+  if(kick||key==='cableRaise'||push||key==='cableCurl'){
+    const lateral=key==='cableRaise',base=lateral?[-.837,.053,.244]:[kick ? .25:0,.053,kick ? .85:.784];
+    const pulley=add(base,[0,push?1.76:.113,0]),end=kick||lateral?hand:grip;
+    const axis=lateral?Z:X;
+    link(base,at(base,Y,push?1.83:1.39),.035,metal,1);
+    collar(base,axis,.049,.498,suit);
+    collar(pulley,axis,.069,.078,dark);
+    collar(pulley,axis,.023,.084,accent,2);
+    link(pulley,end,.0055,'#e2e6e7',1);
+    collar(end,X,.014,kick||lateral ? .154:.593,metal,1);
+  }
+  // 手首（スクワットはバー）の軌道を3次元の点列で示す。
+  if(trail)trail.forEach((point,i)=>{
+    const active=Math.abs(i/16-t)<.036;
+    blob(point,active ? .016:.008,active ? .016:.008,active ? .016:.008,active?'#ffffff':accent,2);
+  });
+  return true;
+}
+function orbitControls(key){
+  const supported=formKeys.includes(key);
+  return '<div class="orbit-tools">'+(supported?'<button type="button" aria-pressed="false" class="orbit-toggle" onclick="switchOrbit(this)">3Dで見る</button>':'')
+    +'<button type="button" class="orbit-speed" aria-pressed="false" onclick="motionRate(this)">ゆっくり 0.5倍</button></div>'
+    +(supported?'<div class="orbit-panel" hidden><div class="orbit-stage"><span>指で左右に回転</span><b>開始姿勢</b></div>'
+      +'<div class="orbit-angles">'+['正面','斜め','横','背面'].map((name,i)=>'<button type="button" data-camera="'+i+'" aria-pressed="false" onclick="chooseAngle(this)">'+name+'</button>').join('')
+      +'<button type="button" class="orbit-path" aria-pressed="true" onclick="toggleTrail(this)">軌道</button></div><small>強調色は主に使う筋肉の目安です。点線は動きの軌道です。</small></div>':'');
+}
+function toggleTrail(el){
+  el.setAttribute('aria-pressed',String(el.getAttribute('aria-pressed')!=='true'));
+  orbitFrame(exercisePlayer(el));
+}
+function motionRate(button){
+  const slow=button.getAttribute('aria-pressed')!=='true';
+  button.setAttribute('aria-pressed',String(slow));
+  button.closest('.em-guide').dataset.slow=slow?'1':'0';
+}
+function closeOrbit(player){
+  if(!player.orbit)return;
+  player.orbit=null;
+  const guide=player.guide,toggle=guide.querySelector('.orbit-toggle');
+  guide.querySelector('.orbit-panel').hidden=true;
+  guide.classList.remove('in-orbit');
+  toggle.textContent='3Dで見る';toggle.setAttribute('aria-pressed','false');
+  player.caption=guide.querySelector('figcaption');
+  guide.querySelector('.em-intro small').hidden=false;
+}
+function orbitFrame(player){
+  const orbit=player.orbit;
+  if(!orbit)return;
+  try{
+    if(paintForm(orbit.stage,player.guide.dataset.motion,player.fraction??Number(player.slider.value)/100,orbit.angle,orbit.path.getAttribute('aria-pressed')==='true'?orbit.points:null))return;
+  }catch(e){}
+  closeOrbit(player);
+  showToast('この端末では平面図で表示します','info');
+}
+function setAngle(player,index){
+  const o=player.orbit;
+  o.angle=[0,.70,Math.PI/2,Math.PI][index];
+  player.guide.querySelectorAll('[data-camera]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.camera)===index)));
+  orbitFrame(player);
+}
+function chooseAngle(el){const player=exercisePlayer(el);if(player.orbit)setAngle(player,Number(el.dataset.camera));}
+function switchOrbit(el){
+  const player=exercisePlayer(el),guide=player.guide;
+  if(player.orbit){
+    const text=player.caption.textContent;
+    closeOrbit(player);player.caption.textContent=text;drawExerciseFrame(player,Number(player.slider.value)/100);return;
+  }
+  const panel=guide.querySelector('.orbit-panel'),stage=panel.querySelector('.orbit-stage');
+  panel.hidden=false;guide.classList.add('in-orbit');
+  guide.querySelector('.em-intro small').hidden=true;
+  el.setAttribute('aria-pressed','true');el.textContent='平面図に戻る';
+  const key=guide.dataset.motion;
+  const points=Array.from({length:17},(_,i)=>{
+    const hand=formPose(key,i/16).limbs[1].wrist;
+    return V3.add(hand,[key==='squat' ? .24 : .075,0,0]);
+  });
+  const orbit=player.orbit={stage,angle:0,points,path:panel.querySelector('.orbit-path')};
+  const old=player.caption.textContent;player.caption=stage.querySelector('b');player.caption.textContent=old;
+  stage.onpointerdown=function(e){
+    if(!e.isPrimary||e.button!==0)return;
+    stage.setPointerCapture(e.pointerId);orbit.start=e.clientX;orbit.startAngle=orbit.angle;orbit.drag=e.pointerId;
+  };
+  stage.onpointermove=function(e){
+    if(orbit.drag!==e.pointerId||!player.orbit)return;
+    orbit.angle=orbit.startAngle-(e.clientX-orbit.start)*Math.PI*2/stage.clientWidth;
+    panel.querySelectorAll('[data-camera]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    orbitFrame(player);
+  };
+  stage.onlostpointercapture=()=>{orbit.drag=null;};
+  setAngle(player,['kickback','pushdown','standingCurl','cableCurl','hammerCurl','bellCurl'].includes(guide.dataset.motion)?2:1);
+}
+window.addEventListener('resize',function(){
+  if(runningExerciseMotion&&runningExerciseMotion.orbit)orbitFrame(runningExerciseMotion);
+});
 function exerciseMotionFigure(motion){
   if(!Object.prototype.hasOwnProperty.call(EXERCISE_MOTIONS,motion))return '';
   var spec=EXERCISE_MOTIONS[motion],view=spec.top?'上から':spec.front?'正面':'横から';
   return '<section class="em-guide" data-motion="'+motion+'"><div class="em-intro"><strong>動きの見本 <small>'+view+'</small></strong><button type="button" class="em-play" onclick="toggleExerciseMotion(this)">動きを再生</button></div>'
+    +orbitControls(motion)
     +'<div class="em-pair"><figure>'+exerciseMotionSvg(spec,spec.poses[0])+'<figcaption>開始姿勢</figcaption></figure><span class="em-arrow" aria-hidden="true">→</span>'
     +'<figure>'+exerciseMotionSvg(spec,spec.poses[1])+'<figcaption>動作姿勢</figcaption></figure></div>'
     +'<div class="em-controls"><input class="em-position" type="range" min="0" max="100" value="0" aria-label="動きをゆっくり確認" oninput="scrubExerciseMotion(this)"><button type="button" class="em-reset" onclick="resetExerciseMotion(this)" disabled>最初へ</button></div>'
@@ -4608,6 +5118,8 @@ function drawExerciseFrame(player,fraction){
     if(path.getAttribute('d')!==next)path.setAttribute('d',next);
   });
   player.slider.value=Math.round(fraction*100);
+  player.fraction=fraction;
+  if(player.orbit)orbitFrame(player);
 }
 function pauseExerciseMotion(player){
   if(player.frame!==null)cancelAnimationFrame(player.frame);
@@ -4620,6 +5132,7 @@ function stopExerciseMotion(){
   if(!player)return;
   pauseExerciseMotion(player);
   runningExerciseMotion=null;
+  closeOrbit(player);
   drawExerciseFrame(player,0);
   player.guide.classList.remove('em-active');
   player.button.textContent='動きを再生';
@@ -4627,7 +5140,12 @@ function stopExerciseMotion(){
   player.reset.disabled=true;
 }
 function resetExerciseMotion(control){
-  if(runningExerciseMotion&&control.closest('.em-guide')===runningExerciseMotion.guide)stopExerciseMotion();
+  if(!runningExerciseMotion||control.closest('.em-guide')!==runningExerciseMotion.guide)return;
+  if(!runningExerciseMotion.orbit){stopExerciseMotion();return;}
+  var player=runningExerciseMotion;
+  pauseExerciseMotion(player);player.phase=0;drawExerciseFrame(player,0);
+  player.guide.classList.remove('em-active');player.button.textContent='動きを再生';
+  player.caption.textContent='開始姿勢';player.reset.disabled=true;
 }
 function scrubExerciseMotion(slider){
   var fraction=Number(slider.value)/100;
@@ -4649,12 +5167,13 @@ function toggleExerciseMotion(button){
   guide.classList.add('em-active');
   player.reset.disabled=false;
   button.textContent='一時停止';
-  var first=null,last=-Infinity,initial=player.phase;
+  var previous=null,last=-Infinity;
   var duration=cycle?2200:3600;
   function tick(time){
     if(runningExerciseMotion!==player)return;
-    if(first===null)first=time;
-    player.phase=initial+(time-first)/duration;
+    if(previous!==null)player.phase+=(time-previous)/duration*(guide.dataset.slow==='1' ? .5 : 1);
+    previous=time;
+    if(player.phase>=2&&player.orbit){resetExerciseMotion(player.reset);return;}
     if(player.phase>=2||document.hidden||!guide.getClientRects().length||(reduced&&reduced.matches)){
       stopExerciseMotion();return;
     }
@@ -5242,6 +5761,20 @@ function addExCard(list,ex,part,isDone,sessions){
     +(machineCardio?'':'<div class="ex-chip"><div class="ex-k">休憩目安</div><div class="ex-v">'+secLbl(intSec)+'</div></div>')
     +'</div></div><div class="ex-arr">›</div><button class="ex-edit" onclick="event.stopPropagation();openEdit(\''+escJS(part)+'\',\''+escJS(ex.name)+'\')">編集</button>';
   var kind=card.querySelector('.equipment-kind'),label=card.querySelector('.ex-n');
+  if(kind&&profile&&formKeys.includes(profile.motion)){
+    var shortcut=document.createElement('button');
+    shortcut.type='button';shortcut.className='studio-shortcut';shortcut.textContent='3D見本';
+    shortcut.setAttribute('aria-label',dispName(part,ex.name)+'の3D見本を開く');
+    shortcut.onclick=function(event){
+      event.stopPropagation();previewEx(part,ex.name);
+      if(activeScreenId()!=='sprev')return;
+      const toggle=document.querySelector('#pv-guide .orbit-toggle');
+      if(!toggle)return;
+      switchOrbit(toggle);
+      toggle.closest('.em-guide').scrollIntoView({block:'start'});
+    };
+    kind.appendChild(shortcut);
+  }
   card.setAttribute('data-search',exerciseSearchText([ex.name,label&&label.textContent,defaultExerciseLabel(part,ex.name),kind&&kind.textContent,placard,profile&&muscleNames(profile.main.concat(profile.sub))].concat(ex.aliases||[],facilities).join(' ')));
   var holdTimer=null,held=false;
   function cancelHold(){clearTimeout(holdTimer);holdTimer=null;}
@@ -8116,6 +8649,34 @@ function copyDailySummary(){
   else fallbackCopy(txt);
 }
 function fallbackCopy(txt){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('今日のまとめをコピーしました','success');}catch(e){showToast('コピーできませんでした','error');}document.body.removeChild(ta);}
+function weekEntries(end,ss){
+  const days=[],d=graphDate(end);
+  d.setDate(d.getDate()-6);
+  for(let i=0;i<7;i++,d.setDate(d.getDate()+1)){
+    const stamp=graphDateKey(d),day=summaryDataForDate(stamp,ss);
+    const cardio=day.walking.min+day.cardioMachines.reduce((n,ex)=>n+Number(ex.cardioMachine.duration||0),0);
+    days.push({label:(d.getMonth()+1)+'月'+d.getDate()+'日',week:'日月火水木金土'[d.getDay()],sets:day.sets,kg:day.volume||0,cardio,pr:day.prs.length});
+  }
+  return days;
+}
+function showWeekEntry(button){
+  const card=button.closest('.studio-week');
+  card.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+  const detail=card.querySelector('.studio-week-detail');
+  detail.querySelector('b').textContent=button.dataset.date;
+  detail.querySelector('span').textContent=button.dataset.detail;
+}
+function finishWeek(){
+  const days=weekEntries(toDay(),gS()),max=Math.max(1,...days.map(d=>d.sets));
+  const active=days.filter(d=>d.sets||d.cardio>0).length;
+  function label(d){
+    if(!d.sets&&!d.cardio)return '記録なし';
+    return [d.sets?d.sets+'セット ／ 総負荷 '+fmtKg(d.kg):'',d.cardio?'有酸素 '+fmt(d.cardio)+'分':'',d.pr?'PR更新 '+d.pr+'件':''].filter(Boolean).join(' ／ ');
+  }
+  return '<section class="studio-week"><div class="studio-week-head"><strong>直近7日間のセット数</strong><b>運動 '+active+'日</b></div><div class="studio-week-chart">'
+    +days.map((d,i)=>'<button type="button" aria-pressed="'+(i===6)+'" aria-label="'+esc(d.label+' '+label(d))+'" data-date="'+d.label+'" data-detail="'+esc(label(d))+'" onclick="showWeekEntry(this)">'+(d.sets||0)+'<i class="'+(d.sets?'':'empty')+'" style="height:'+Math.max(4,Math.round(100*d.sets/max))+'%;--lag:'+i*65+'ms"></i>'+(i===6?'今日':d.week)+'</button>').join('')
+    +'</div><div class="studio-week-detail" aria-live="polite"><b>'+days[6].label+'</b><span>'+esc(label(days[6]))+'</span></div></section>';
+}
 function showDailySummary(){
   if(!markTodayEnded())return;
   var d=todaySummaryData(),bd=document.getElementById('summary-bd'),hrs=d.walking.hrs,avgHr=hrs.length?Math.round(hrs.reduce(function(a,b){return a+b;},0)/hrs.length):null,maxHr=hrs.length?Math.max.apply(null,hrs):null;
@@ -8136,6 +8697,7 @@ function showDailySummary(){
     +'<div class="summary-box"><div class="k">Calories</div><div class="v">'+d.walking.cal+'<small> kcal</small></div></div>'
     +'<div class="summary-box pr"><div class="k">PR更新</div><div class="v">'+d.prs.length+'</div></div>'
     +'</div>'
+    +finishWeek()
     +'<div class="summary-section"><div class="summary-title">今日行った部位</div><div class="summary-parts">'+partTxt+'</div></div>'
     +'<div class="summary-section"><div class="summary-title">部位別セット数・総負荷</div>'+(d.sets?summaryLine('総負荷',fmtKg(d.volume)):'')+dailyPartSummary(d)+'</div>'
     +'<div class="summary-section"><div class="summary-title">種目別まとめ</div>'+(exHtml||'<div class="summary-line"><span>記録なし</span><b>-</b></div>')+'</div>'
