@@ -2,7 +2,7 @@
 <html lang="ja" data-gym="world">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-0zcJjjuc1XOHh+xoHaba05ZkEX8CPPLAbp3xbpME6x4='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'sha256-kMm6Qh66S27Bg8dfWBCTyJEUKtPSBO7xjL8aPVBxq0w='; script-src-attr 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: https://drax.co.jp/draxjapan/wp-content/uploads/; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1426,6 +1426,8 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
 .cv-progress .reached,.cv-report b,.cv-clock,.cv-total,.cv-progress strong{color:var(--cyan);font-weight:900}
 .cv-clock{text-align:center;font-size:28px;font-variant-numeric:tabular-nums}
 [data-gym=shinbori] :is(.cv-progress,.cv-report,.cv-clock,.cv-total,.cv-bars){--cyan:#d6ff00}
+.mini-btn.day-side-btn{display:block;width:100%;max-width:100%;min-height:44px;margin:10px 0;padding:9px 6px;font-size:14px;line-height:1.4;white-space:normal;color:var(--text);border-radius:9px}
+html[data-gym=shinbori] .mini-btn.day-side-btn{color:var(--fit-yellow);border-color:rgba(211,255,0,.42);background:#202316}
 </style>
 </head>
 <body>
@@ -1640,7 +1642,7 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
   <div class="home-mast">
     <span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span>
     <div class="app-brand"><img src="icons/icon-192.png" alt="" class="app-logo"><div class="app-brand-title">トレーニング記録</div></div>
-    <div class="app-version">v3.42.1</div>
+    <div class="app-version">v3.42.2</div>
   </div>
   <button class="gym-switch" id="home-gym" type="button" aria-haspopup="dialog" aria-controls="gym-choice" onclick="openGymChoice()">
     <span><small>現在のジム</small><strong id="home-gym-name"></strong></span>
@@ -2066,7 +2068,7 @@ html[data-gym=shinbori]{--guide-main:var(--fit-yellow);}
     <div class="hdr-title">設定</div><div class="hdr-r"></div>
   </div>
   <div class="scroll"><div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
-    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.42.1</div></div></div>
+    <div class="settings-brand"><span class="fit-venue"><span class="fit-venue-name">FIT PLACE <b>24</b></span><span class="fit-venue-location">和歌山新堀店</span></span><img src="icons/icon-192.png" alt="トレーニング記録" class="app-logo"><div><div class="app-brand-title">トレーニング記録</div><div class="app-brand-sub">UI v3.42.2</div></div></div>
     <div class="panel">
       <div class="panel-h">トレーニングするジム</div>
       <div class="panel-b">
@@ -6676,6 +6678,9 @@ function renderMachineSetupFields(container,part,name,values){
   root.innerHTML='';
   var grid=document.createElement('div');grid.className='machine-fields';
   var fields=shinboriSetupFields(part,name);
+  if(root.id==='set-setup-edit'&&values&&values.execution&&!fields.some(function(f){return f.key==='execution';})){
+    fields.push({key:'execution',label:SHINBORI_FIELD_LABELS.execution});
+  }
   fields.forEach(function(field){
     if(field.key==='execution'||field.key==='cableCount'){
       var buttons=executionButtons(field,values&&values[field.key]);
@@ -8573,7 +8578,10 @@ function openDailyDetail(date){
       else{calculation='自重・重量未記録';body++;}
       lines+='<div class="detail-set"><div class="setno">'+esc(st.order||k+1)+'set</div><div><b>'+esc(recordedSetDescription(ex.part,ex.parent_name||ex.name,st))+'</b><div class="calc">'+esc(calculation)+' / '+esc(st.variation||st.memo||'標準')+'</div></div><div class="detail-actions"><button class="mini-btn" onclick="openSetEdit('+si+','+ei+','+k+',\'daily:'+escJS(date)+'\')">編集</button><button class="mini-btn red" onclick="deleteSetRecord('+si+','+ei+','+k+',\'daily:'+escJS(date)+'\')">セット削除</button></div></div>';
     }
-    box.innerHTML='<div class="hist-row-title">'+esc(ex.part)+' / '+esc(dispName(ex.part,ex.parent_name||ex.name))+'</div><div class="hist-row-sub">'+sets.length+'set / 合計 '+fmtKg(vol)+(body?' / 自重・未記録 '+body+'set':'')+'</div>'+lines;addHistoryStart(box,ex.part,ex.parent_name||ex.name);wrap.appendChild(box);
+    box.innerHTML='<div class="hist-row-title">'+esc(ex.part)+' / '+esc(dispName(ex.part,ex.parent_name||ex.name))+'</div><div class="hist-row-sub">'+sets.length+'set / 合計 '+fmtKg(vol)+(body?' / 自重・未記録 '+body+'set':'')+'</div><div class="day-side-actions"></div>'+lines;
+    addHistoryStart(box,ex.part,ex.parent_name||ex.name);
+    addDaySideButton(box.querySelector('.day-side-actions'),ss,si,ei,'daily:'+date);
+    wrap.appendChild(box);
   }
   for(var li=0;li<legacy.length;li++){
     var h=legacy[li],cnt=legacySetCount(h),vol=legacyVolume(h),rs=parseLegacyReps(h.r),repTxt=rs.length>1?'('+rs.join('+')+')回':(rs[0]||'-')+'回 × '+cnt+'set',box=document.createElement('div');box.className='hist-row';
@@ -8666,10 +8674,107 @@ function showHistExercise(part,name){
   if(!count)list.innerHTML='<div class="hist-row"><div class="hist-row-title">記録なし</div></div>';
   show('shist');
 }
+// 同じ日・部位・履歴上の種目に限定。表示名や現在のジム設定では照合しない。
+var BOTH_SIDES_MODE='片手ずつ（左右各）';
+var lastSideChange=null;
+function daySideGroup(ss,si,ei){
+  var session=ss[si],base=session&&(session.exercises||[])[ei];
+  if(!base||!session.date||!isStrengthPart(base.part)||!base.sets||!base.sets.length||base.cardio||base.cardioMachine||base.type==='walking')return null;
+  var name=historyName(base),rows=[];
+  if(!name)return null;
+  ss.forEach(function(s,i){
+    if(s.date!==session.date)return;
+    (s.exercises||[]).forEach(function(ex,j){
+      if(ex.part!==base.part||ex.cardio||ex.cardioMachine||ex.type==='walking'||!ex.sets||!ex.sets.length||historyName(ex)!==name)return;
+      rows.push({si:i,ei:j,sessionId:s.id,ex:ex});
+    });
+  });
+  var sets=rows.flatMap(function(row){return row.ex.sets;});
+  return {si:si,ei:ei,date:session.date,part:base.part,name:name,rows:rows,sets:sets,
+    signature:JSON.stringify([session.date,base.part,name,rows])};
+}
+function sideMode(st){return st.machineSetup&&st.machineSetup.execution;}
+function sideEditClean(ref){
+  if(!ref||S.recType!=='set'||S.recRef!==ref)return false;
+  if(!sameData(ref.initialFields,setEditWorkoutFields())||ref.initialEffort!==document.getElementById('set-effort').value)return false;
+  if(!ref.initialSetup)return true;
+  var next=readMachineSetupFields('set-setup-edit');
+  var before=Object.assign({},ref.initialSetup);
+  if(next.execution===BOTH_SIDES_MODE)before.execution=next.execution;
+  return sameData(Object.keys(before).sort(),Object.keys(next).sort())&&Object.keys(next).every(function(k){return next[k]===before[k];});
+}
+function sideGroupVolume(group){
+  return group.rows.reduce(function(total,row){
+    return total+row.ex.sets.reduce(function(sum,st){return sum+calcSetVolume(st,row.ex);},0);
+  },0);
+}
+function changeDaySides(target,from,editor,undo){
+  if(editor&&!sideEditClean(editor)){showToast('編集中の内容を先に保存するか、キャンセルしてください','info');return;}
+  var raw;
+  try{raw=localStorage.getItem('ts');}catch(err){lsFailNotify('ts',err.name);return;}
+  var ss=gS(),g=daySideGroup(ss,target.si,target.ei);
+  if(!g||g.signature!==target.signature||(undo&&(!lastSideChange||lastSideChange.signature!==g.signature))){
+    showToast('記録が変わりました。履歴を開き直してください','info');return;
+  }
+  var before=sideGroupVolume(g),previous=[],changed=0,single=0,now=new Date().toISOString();
+  g.rows.forEach(function(row){
+    var touched=false;
+    row.ex.sets.forEach(function(st){
+      var mode=sideMode(st),index=previous.length;
+      previous.push(st.machineSetup);
+      if(undo){
+        var original=lastSideChange.previous[index];
+        if(sameData(st.machineSetup,original))return;
+        if(original===undefined)delete st.machineSetup;else st.machineSetup=original;
+      }else{
+        if(mode===BOTH_SIDES_MODE)return;
+        if(mode==='左のみ'||mode==='右のみ')single++;
+        st.machineSetup=Object.assign({},st.machineSetup,{execution:BOTH_SIDES_MODE});
+        delete st.machineSetup.cableCount;
+      }
+      st.updatedAt=now;touched=true;changed++;
+    });
+    if(touched)row.ex.updatedAt=now;
+  });
+  if(!changed){showToast('全セットが片手ずつです','info');return;}
+  var total=g.sets.length,after=sideGroupVolume(g);
+  var question=g.date+'　'+g.part+' ／ '+dispName(g.part,g.name)+'\n全'+total+'セット（変更 '+changed+'セット）';
+  if(g.rows.length>1)question+='\n同じ種目として扱う'+g.rows.length+'件の記録を含みます。';
+  if(single)question+='\n「左のみ」「右のみ」の計'+single+'セットも変更します。';
+  question+='\n総負荷　'+fmtKg(before)+' → '+fmtKg(after)+'\n重量・回数・PRはそのままです。\n\n';
+  if(!confirm(question+(undo?'一括変更前の動かし方に戻しますか？':'この日の全セットを「片手ずつ（左右各）」に変更しますか？')))return;
+  if(!saveStorageBatch({ts:ss},{ts:raw}))return;
+  lastSideChange=undo?null:{signature:daySideGroup(ss,g.si,g.ei).signature,previous:previous};
+  if(S.exE&&S.sess&&S.sess.date===g.date){
+    var current=g.rows.find(function(row){return S.exE.id?row.ex.id===S.exE.id:row.ex.part===S.exE.part&&row.ex.name===S.exE.name;});
+    if(current){S.sess=ss[current.si];S.exE=current.ex;}
+  }
+  if(editor)closeRec();
+  var panel=document.getElementById(from==='today'?'today-bd':'hist-bd'),top=panel.scrollTop;
+  refreshAfterRecordMutation(from,g.si,g.ei);
+  panel.scrollTop=top;
+  showToast(undo?'一括変更を取り消しました':total+'セットを片手ずつに統一しました','success');
+}
+function addDaySideButton(root,ss,si,ei,from,editor){
+  if(!root)return;
+  var group=daySideGroup(ss,si,ei);
+  if(!group||group.sets.length<2)return;
+  var undo=!!lastSideChange&&group.signature===lastSideChange.signature;
+  var all=group.sets.every(function(st){return sideMode(st)===BOTH_SIDES_MODE;});
+  if(!undo&&all)return;
+  // セットの編集画面では旧自作種目も対象。一覧では合計重量専用の種目に操作を増やさない。
+  if(!editor&&!undo&&group.sets.every(function(st){return ['bar_total','plate_total','assistance','added'].includes(st.weight_basis);}))return;
+  var button=document.createElement('button');
+  button.type='button';button.className='mini-btn day-side-btn';
+  button.textContent=undo?'片手ずつへの一括変更を取り消す':'この日の全'+group.sets.length+'セットを片手ずつに変更';
+  button.onclick=function(event){event.stopPropagation();changeDaySides(group,from,editor,undo);};
+  root.appendChild(button);
+}
 function showHistSets(si,ei){
   var ss=gS(),sess=ss[si],ex=sess&&sess.exercises&&sess.exercises[ei];if(!ex)return;
-  var bd=document.getElementById('hist-bd');bd.innerHTML='<div class="sec-title"><button class="mini-btn" onclick="showHistExercise(\''+escJS(ex.part)+'\',\''+escJS(ex.parent_name||ex.name)+'\')">← 戻る</button> '+esc(sess.date)+' '+esc(dispName(ex.part,ex.parent_name||ex.name))+' <button class="mini-btn red" onclick="deleteExerciseRecord('+si+','+ei+',\'hist\')">この日の全'+(ex.sets||[]).length+'セットを削除</button></div><div class="hist-list" id="hist-set-start"></div><div class="hist-list" id="hist-sets"></div>';
+  var bd=document.getElementById('hist-bd');bd.innerHTML='<div class="sec-title"><button class="mini-btn" onclick="showHistExercise(\''+escJS(ex.part)+'\',\''+escJS(ex.parent_name||ex.name)+'\')">← 戻る</button> '+esc(sess.date)+' '+esc(dispName(ex.part,ex.parent_name||ex.name))+' <button class="mini-btn red" onclick="deleteExerciseRecord('+si+','+ei+',\'hist\')">この日の全'+(ex.sets||[]).length+'セットを削除</button></div><div class="hist-list" id="hist-set-start"></div><div class="hist-list" id="hist-side-actions"></div><div class="hist-list" id="hist-sets"></div>';
   addHistoryStart(document.getElementById('hist-set-start'),ex.part,ex.parent_name||ex.name);
+  addDaySideButton(document.getElementById('hist-side-actions'),ss,si,ei,'hist');
   var list=document.getElementById('hist-sets'),sets=ex.sets||[];
   for(var i=0;i<sets.length;i++){var st=sets[i],r=document.createElement('div');r.className='hist-row';r.innerHTML='<div class="hist-row-title">Set '+esc(st.order||i+1)+'　'+esc(recordedSetDescription(ex.part,ex.parent_name||ex.name,st))+'　'+(st.achieved?'✓':'✗')+'</div><div class="hist-row-sub">予定 '+esc(st.planned_reps||'-')+' / '+esc(st.variation||st.memo||'標準')+'</div><div class="row-actions"><button class="mini-btn" onclick="openSetEdit('+si+','+ei+','+i+',\'hist\')">編集</button><button class="mini-btn red" onclick="deleteSetRecord('+si+','+ei+','+i+',\'hist\')">セット削除</button></div>';r.onclick=(function(k){return function(e){if(e.target.tagName==='BUTTON')return;openSetEdit(si,ei,k);};})(i);list.appendChild(r);}
   if(!sets.length)list.innerHTML='<div class="hist-row"><div class="hist-row-title">セット記録なし</div></div>';
@@ -8680,7 +8785,7 @@ function openSetEdit(si,ei,ki,from){
   S.recType='set';S.recRef={si:si,ei:ei,ki:ki,from:from||'hist',date:ss[si].date,
     exerciseId:ex.id,part:ex.part,name:ex.name,originalSet:JSON.stringify(st)};
   document.getElementById('rec-title').textContent='セット記録を編集';
-  document.getElementById('rec-body').innerHTML='<div class="edit-grid">'
+  document.getElementById('rec-body').innerHTML='<div id="edit-side-actions"></div><div class="edit-grid">'
     +'<div class="field"><label>'+esc(Object.prototype.hasOwnProperty.call(WEIGHT_BASIS_LABEL,st.weight_basis)?WEIGHT_BASIS_LABEL[st.weight_basis]:'重量')+' kg</label><input id="set-w" type="number" inputmode="decimal" step="0.01" value="'+esc(st.weight_kg||0)+'"></div>'
     +'<div class="field"><label>実レップ</label><input id="set-r" type="number" inputmode="numeric" step="1" value="'+esc(st.actualReps||st.actual_reps||st.reps||0)+'"></div>'
     +'<div class="field"><label>予定レップ</label><input id="set-pr" type="number" inputmode="numeric" step="1" value="'+esc(st.planned_reps||st.reps||0)+'"></div>'
@@ -8693,12 +8798,16 @@ function openSetEdit(si,ei,ki,from){
     +'<button class="wide-btn red" style="margin-top:10px" onclick="deleteSetFromEdit()">このセットを削除</button>';
   if(isStrengthPart(ex.part))document.getElementById('set-effort').value=st.effort||'';
   var editor=document.getElementById('set-setup-edit'),name=ex.parent_name||ex.name;
-  if(shinboriSetupFields(ex.part,name).length&&(st.machineSetup!==undefined||gymMenu()==='shinbori'||isShinboriMachine(ex.part,name))){
+  if(sideMode(st)||shinboriSetupFields(ex.part,name).length&&(st.machineSetup!==undefined||gymMenu()==='shinbori'||isShinboriMachine(ex.part,name))){
     document.getElementById('set-setup-group').hidden=false;
     renderMachineSetupFields(editor,ex.part,name,st.machineSetup||{});
     S.recRef.initialSetup=readMachineSetupFields(editor);
   }
   S.recRef.initialFields=setEditWorkoutFields();
+  if(S.recRef.from==='hist'||S.recRef.from==='today'||S.recRef.from.startsWith('daily:')){
+    S.recRef.initialEffort=document.getElementById('set-effort')?.value;
+    addDaySideButton(document.getElementById('edit-side-actions'),ss,si,ei,S.recRef.from,S.recRef);
+  }
   document.getElementById('rec-md').classList.add('on');
 }
 function toggleSetAch(){var b=document.getElementById('set-ach');b.textContent=b.textContent==='達成'?'未達':'達成';}
